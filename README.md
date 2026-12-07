@@ -1,5 +1,7 @@
 # PLASTIK - Purple, The Party 1998 (DOS, 640x400 high colour)
 
+> **Work in progress:** the web player still runs a *mechanical translation* of the original machine code (static recompile, one JS line per x86 instruction), which is not a real port. A readable JavaScript port, effect by effect, is planned and will replace it; the recompile stays only as a reference to diff the port against.
+
 Reverse engineering and web player for **plastik** by Purple (code vipa, rbecue; gfx thorsten, mads; music mystical). The original files (`PLASTIK.EXE`, `PLASTIKW.EXE`, `PLASTIK.DLL`, `SYSTEM.XM`) stay untouched next to the port.
 
 **Status: every scene is ported.** All eight scenes (A to H, 5257 flips, 0 - 225 s) are the original x86 statically recompiled to JavaScript and drawn live in the browser, bit-exact against the frames of an emulator running the original (the golden frames). No video is shipped. The module is played by libopenmpt, not the original MIDAS mixer. The honest tables below say what is what.

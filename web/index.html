@@ -21,6 +21,8 @@ a{color:var(--ac)}kbd{border:1px solid #777;border-radius:3px;padding:0 4px;back
 #note{max-width:760px;margin:0 12px 12px;font-size:13px;opacity:.85;text-align:center}
 </style></head><body>
 <header><h1>PLASTIK</h1><small>Purple - The Party 1998 - 640x400 square pixels (16:10)</small></header>
+<p class="wip" style="border:1px solid #c90;padding:.5em .8em;margin:.8em 0"><b>Work in progress:</b> this player still runs a <i>mechanical translation</i> of the original machine code (one line of JavaScript per x86 instruction), not a real port. A readable JavaScript port, effect by effect, is planned and will replace it; the translation is kept only as a reference to check the port against.</p>
+
 <div id="stage"><canvas id="cv" width="640" height="400"></canvas>
  <div id="go"><h2 style="margin:0">PLASTIK</h2><div id="gomsg">Loading...</div><button id="gob" class="pri" hidden>Play</button><small>Sound starts with this click. <kbd>Space</kbd> pause, <kbd>&larr;</kbd><kbd>&rarr;</kbd> seek, <kbd>F</kbd> fullscreen.</small></div></div>
 <div id="bar"><button id="pp">Play</button><button id="b5">-5s</button><input id="seek" type="range" min="0" max="2304" value="0" aria-label="Seek"><button id="f5">+5s</button><span id="tm">0:00 / 0:00</span>
