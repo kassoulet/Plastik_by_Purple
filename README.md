@@ -33,7 +33,7 @@ Run the player: `cd web && python3 -m http.server 8000`. Pause, seek (slider, ar
 Regenerate the golden capture / the emulator video (needs `unicorn`, `numpy`, `Pillow`, `ffmpeg`; no `-I`):
 ```
 python3 re/unpack_clean.py $PL_MEM            # 64 MB RAM image at the entry, ~2 s
-cd re && PL_MEM=... VIDEO=/tmp/plastik.mp4 RAW=/tmp/raw python3 harness.py 5500 /tmp/g 100   # ~30 min
+cd re && PL_MEM=... VIDEO=~/tmp/claude/plastik.mp4 RAW=~/tmp/claude/raw python3 harness.py 5500 ~/tmp/claude/g 100   # ~30 min
 ```
 
 ## Exact vs approximated (kept honest)
