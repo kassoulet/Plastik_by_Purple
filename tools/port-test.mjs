@@ -1,8 +1,8 @@
 // node tools/port-test.mjs SCENE [FROM TO]     readable port (web/js/port) against the bit-exact recompile, frame by frame
-// SCENE = a | c | d | h, frames FROM..TO inclusive (default: the whole scene; a later FROM runs only the logic of the frames before it in the port).
+// SCENE = a | c | d | e | h, frames FROM..TO inclusive (default: the whole scene; a later FROM runs only the logic of the frames before it in the port).
 // Compares the whole 640x400 RGB565 screen: the demo runs in high colour, so there is no separate palette, palettes are part of the pixels.
 // Also checks that both end at the same frame when TO is past the end.  Exit code 0 = every compared frame identical.  FROM shows the port's
-// seek: use it with split ranges.  STANDALONE=1: scene H gets no picture from scene G for its frame 0 (default: taken from the oracle).
+// seek: use it with split ranges.  STANDALONE=1: scenes E and H start without the picture of the scene before, so their frame 0 differs.
 import fs from 'fs';
 import {readPcx} from '../web/js/port/pcx.js';
 import {SCENES} from '../web/js/port/scenes.js';
@@ -18,10 +18,11 @@ const oracle = new recompiled[id.toUpperCase() + 'Scene'](recompiled.unpackInit(
 const files = Object.fromEntries(scene.files.map(name => [name, readPcx(fs.readFileSync(new URL('assets/port/' + name, web)))]));
 const options = {};
 if (scene.model) options.model = new Int16Array(new Uint8Array(fs.readFileSync(new URL('assets/port/' + scene.model, web))).buffer);
-if (id === 'h' && !process.env.STANDALONE) {
-  const buffer = runtime.rd32(0xebea3c);           // scene G's last 8-bit picture, an input of scene H
-  options.leftover = runtime.m8.slice(buffer, buffer + 640 * 300);
-  console.log('scene H: the leftover picture of scene G shown in frame 0 comes from the oracle (scene G is not ported)');
+const leftovers = {e: [0xebea78, 2], h: [0xebea3c, 1]};   // pointer to the picture buffer, bytes per pixel
+if (leftovers[id] && !process.env.STANDALONE) {
+  const [pointer, size] = leftovers[id], buffer = runtime.rd32(pointer), bytes = runtime.m8.slice(buffer, buffer + 640 * 300 * size);
+  options.leftover = size === 2 ? new Uint16Array(bytes.buffer) : bytes;
+  console.log(`scene ${id}: the picture that the scene before left behind, shown in frame 0, comes from the oracle`);
 }
 const port = scene.create(files, song, options), screen = new Uint16Array(640 * 400), picture = screen.subarray(640 * 50, 640 * 350);
 

@@ -1,4 +1,4 @@
-// Anti-aliased lines that add light to an 8-bit picture (saturating).
+// Anti-aliased lines that add light to a picture (saturating): 8-bit or RGB565.
 import {WIDTH, HEIGHT} from './screen.js';
 
 const {fround, trunc} = Math;
@@ -16,8 +16,23 @@ export function coverageLight(intensity) {
   return light;
 }
 
-// Clips the line to the window and draws it.  All coordinates are single precision.
 export function drawLine(picture, light, x0, y0, x1, y1) {
+  traceLine(x0, y0, x1, y1, (offset, coverage) => { picture[offset] = Math.min(255, picture[offset] + light[coverage]); });
+}
+
+// Grey light on an RGB565 picture.  The original puts the channels back in the wrong order, so every pixel touched by a line also has its red
+// and blue exchanged (twice where two lines cross).
+export function drawLine565(picture, intensity, x0, y0, x1, y1) {
+  traceLine(x0, y0, x1, y1, (offset, coverage) => {
+    const colour = picture[offset], light5 = trunc(coverage * 0.125 * intensity), light6 = trunc(coverage * 0.25 * intensity);
+    const red = Math.min(31, (colour >> 11) + light5), green = Math.min(63, (colour >> 5 & 63) + light6), blue = Math.min(31, (colour & 31) + light5);
+    picture[offset] = blue << 11 | green << 5 | red;
+  });
+}
+
+// Clips the line to the window and calls plot(offset, coverage 0..255) for two neighbouring pixels per step.  All coordinates are single
+// precision.
+function traceLine(x0, y0, x1, y1, plot) {
   let from = side(x0, LEFT, RIGHT), to = side(x1, LEFT, RIGHT);
   if (from && from === to) return;
   if (from || to) {
@@ -60,8 +75,8 @@ export function drawLine(picture, light, x0, y0, x1, y1) {
   let offset = majorStride * pixel + minorStride * line, fraction = trunc(position % 1 * FRACTION) >>> 0;
   for (;; remaining--) {
     const coverage = fraction >>> 24;                             // shared between this pixel and its neighbour in the minor direction
-    picture[offset + minorStride] = Math.min(255, picture[offset + minorStride] + light[coverage]);
-    picture[offset] = Math.min(255, picture[offset] + light[255 - coverage]);
+    plot(offset + minorStride, coverage);
+    plot(offset, 255 - coverage);
     if (remaining === 0) return;
     offset += majorStride; fraction += slopeStep;
     if (fraction >= FRACTION) { fraction -= FRACTION; offset += minorStride; }

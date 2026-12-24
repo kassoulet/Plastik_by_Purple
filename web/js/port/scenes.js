@@ -5,6 +5,7 @@ import {musicPosition, stepsBeforePicture, stepTime} from './timing.js';
 import {Tunnel} from './tunnel.js';
 import {Dots} from './dots.js';
 import {Descent} from './descent.js';
+import {Mirror} from './mirror.js';
 import {Wireframe} from './wireframe.js';
 
 class Runner {
@@ -25,8 +26,9 @@ class DirectRunner extends Runner {
   }
 }
 
-// The dots are shown one frame after they are drawn, and their size comes from the picture drawn before.
-class DotsRunner extends Runner {
+// Scenes that show each picture one frame after they draw it.  One more picture is drawn after a jump: the size of the dots of scene H comes
+// from the picture before.
+class DelayedRunner extends Runner {
   constructor(...args) { super(...args); this.drawn = -1; }        // number of the last picture in the buffer
   frame(n, screen) {
     if (n <= this.drawn) { this.effect.reset(); this.steps = 0; this.drawn = -1; }
@@ -56,7 +58,8 @@ class OverdrawRunner extends Runner {
 
 const NAME_FILES = ['vipa.pcx', 'rbecue.pcx', 'mads.pcx', 'thorsten.pcx', 'mystical.pcx'];
 
-// files: PCX pictures (given to create() already decoded); model: a file of 16-bit numbers (given as Int16Array)
+// files: PCX pictures (given to create() already decoded); model: a file of 16-bit numbers (given as Int16Array).
+// leftover: what the scene before left in the picture buffer, shown in frame 0 of E (RGB565) and H (8 bits).
 export const SCENES = {
   a: {name: 'wireframe', firstFrame: 0, files: [...NAME_FILES, 'design.pcx', 'adesign.pcx', 'flatcol.pcx'], model: 'model-a.bin',
     create: (files, song, {model}) => new DirectRunner(new Wireframe(files, model), song, 0)},
@@ -65,6 +68,8 @@ export const SCENES = {
     create: (files, song) => new OverdrawRunner(new Descent(files), song, 1912)},
   d: {name: 'tunnel', firstFrame: 2629, files: ['text44.pcx'],
     create: (files, song) => new DirectRunner(new Tunnel(files['text44.pcx']), song, 2629)},
+  e: {name: 'mirror', firstFrame: 3346, files: ['frakt.pcx', 'refmap.pcx', 'bp.pcx', 'ba.pcx'], model: 'model-e.bin',
+    create: (files, song, {model, leftover} = {}) => new DelayedRunner(new Mirror(files, model, leftover), song, 3346)},
   h: {name: 'dots', firstFrame: 5006, files: ['purprast.pcx', 'sidstf.pcx'],
-    create: (files, song, {leftover} = {}) => new DotsRunner(new Dots(files['purprast.pcx'], files['sidstf.pcx'], leftover), song, 5006)},
+    create: (files, song, {leftover} = {}) => new DelayedRunner(new Dots(files['purprast.pcx'], files['sidstf.pcx'], leftover), song, 5006)},
 };
