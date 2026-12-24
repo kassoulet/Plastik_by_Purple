@@ -40,15 +40,16 @@ cd re && PL_MEM=... VIDEO=~/tmp/claude/plastik.mp4 RAW=~/tmp/claude/raw python3 
 Hand-written JavaScript, one module per scene, in `web/js/port/` (nothing in it imports the recompile, `x86rt.mjs` or a memory snapshot). The player still runs the recompile. Each scene is compared with the bit-exact recompile, whole 640x400 RGB565 screen (the demo is high colour, so palettes are part of the pixels), every frame:
 
 ```
-node tools/port-test.mjs d            # d | h, optionally FROM TO; exit code 0 = no frame differs
+node tools/port-test.mjs a            # a | d | h, optionally FROM TO; exit code 0 = no frame differs
 ```
 
 | scene | module | frames compared | differing | not exact / not checked |
 |---|---|---|---|---|
+| A, wireframe, names, title | `wireframe.js`, `lines.js` | 955 (0-954), same end | 0 | the FPS overlay (a debug key) is not ported |
 | D, twisted tunnel | `tunnel.js` | 717 (0-716), same end | 0 | frame 0 is drawn black by rule: the original reads two unset stack values there, which gave black in the emulator run; on a real machine it could show something else |
 | H, picture of dots | `dots.js` | 251 (0-250), same end | 0 | frame 0 shows the picture scene G left behind; the test takes that buffer from the recompile until G is ported (`STANDALONE=1`: frame 0 starts black and differs). Frame 250 has no emulator frame, only the recompile |
 
-Data: only pictures from `PLASTIK.DLL`, copied unchanged to `web/assets/port/` (`python3 -I re/dll.py extract DIR`): `text44.pcx` (D), `purprast.pcx` and the palette of `sidstf.pcx` (H). Every table is computed. Music position and frame grid are those of the capture (see the table below); `sin`, `cos`, `atan2` and `log` are the JS `Math` functions, as in the recompile. Not checked: the port in a browser, and scenes A, B, C, E, F, G (not ported).
+Data: pictures from `PLASTIK.DLL`, copied unchanged to `web/assets/port/` (`python3 -I re/dll.py extract DIR`): the five names, `design.pcx`, `adesign.pcx` and the palette of `flatcol.pcx` (A), `text44.pcx` (D), `purprast.pcx` and the palette of `sidstf.pcx` (H). A's model is `model-a.bin`, the vertex list stored in `PLASTIK.EXE` (`re/unpack_clean.py RAM.bin`, then `re/port_mesh.py RAM.bin OUT`). Every table is computed. Music position and frame grid are those of the capture (see the table below); `sin`, `cos`, `atan2` and `log` are the JS `Math` functions, as in the recompile. Not checked: the port in a browser, and scenes B, C, E, F, G (not ported).
 
 ## Exact vs approximated (kept honest)
 | item | state |

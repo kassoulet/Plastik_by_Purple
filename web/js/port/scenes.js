@@ -4,6 +4,7 @@
 import {musicPosition, stepsBeforePicture, stepTime} from './timing.js';
 import {Tunnel} from './tunnel.js';
 import {Dots} from './dots.js';
+import {Wireframe} from './wireframe.js';
 
 class Runner {
   constructor(effect, song, firstFrame) { Object.assign(this, {effect, song, firstFrame, steps: 0}); }
@@ -13,7 +14,8 @@ class Runner {
   }
 }
 
-class TunnelRunner extends Runner {
+// Scenes that draw the frame they show.
+class DirectRunner extends Runner {
   frame(n, screen) {
     this.runTo(stepsBeforePicture(n));
     if (this.effect.finished) return false;
@@ -36,9 +38,14 @@ class DotsRunner extends Runner {
   }
 }
 
+const NAME_FILES = ['vipa.pcx', 'rbecue.pcx', 'mads.pcx', 'thorsten.pcx', 'mystical.pcx'];
+
+// files: PCX pictures (given to create() already decoded); model: a file of 16-bit numbers (given as Int16Array)
 export const SCENES = {
+  a: {name: 'wireframe', firstFrame: 0, files: [...NAME_FILES, 'design.pcx', 'adesign.pcx', 'flatcol.pcx'], model: 'model-a.bin',
+    create: (files, song, {model}) => new DirectRunner(new Wireframe(files, model), song, 0)},
   d: {name: 'tunnel', firstFrame: 2629, files: ['text44.pcx'],
-    create: (files, song) => new TunnelRunner(new Tunnel(files['text44.pcx']), song, 2629)},
+    create: (files, song) => new DirectRunner(new Tunnel(files['text44.pcx']), song, 2629)},
   h: {name: 'dots', firstFrame: 5006, files: ['purprast.pcx', 'sidstf.pcx'],
     create: (files, song, {leftover} = {}) => new DotsRunner(new Dots(files['purprast.pcx'], files['sidstf.pcx'], leftover), song, 5006)},
 };
