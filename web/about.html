@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLASTIK - the original demo</title>
+<meta name="description" content="Plastik by Purple, 1998: credits, files, scenes.">
+<link rel="stylesheet" href="site.css">
+</head><body>
+<nav class="site"><span class="brand">PLASTIK</span><a href="index.html">Player</a><a class="on" href="about.html">The demo</a><a href="porting.html">How it was ported</a><a href="writeups/WRITEUP-effects.html">Effects write-up</a><a href="writeups/WRITEUP-asm.html">Asm write-up</a><a href="https://github.com/kassoulet/Plastik_by_Purple">Source</a></nav>
+<main class="doc">
+<h1>Plastik</h1>
+<p class="lead">Purple, 1998 - DOS and Windows demo, 640x400 in 16-bit colour - <a href="index.html">watch it</a></p>
+<p>Plastik is a demo of three minutes and 45 seconds by the group <b>Purple</b>. It uses software rendering throughout: a 3D engine with textures, mirrors and smooth lines, in 65,536 colours at a time when many DOS demos still ran in 256. The authors asked for "a P200 or better".</p>
+<figure><img src="assets/g3560.webp" width="640" height="400" alt="the mirror object"><figcaption>The mirror object of scene E, drawn by the port.</figcaption></figure>
+<h2>Credits</h2>
+<table><tr><th>code</th><td>vipa, rbecue</td></tr><tr><th>graphics and design</th><td>thorsten, mads</td></tr><tr><th>music</th><td>mystical</td></tr></table>
+<h2>The scenes</h2>
+<table><tr><th>time</th><th>what it shows</th></tr>
+<tr><td>0:00</td><td>A wireframe of 1920 triangles ripples and explodes with the music, over the names of the group and the title.</td></tr>
+<tr><td>0:41</td><td>A swarm of small pyramids on a turning sphere, all pointing at a moving target, beside pulsing discs.</td></tr>
+<tr><td>1:22</td><td>"spysatcam5": the view pulls away from Gellerup, Aarhus, through three nested aerial photographs and up into the clouds, while counters run down.</td></tr>
+<tr><td>1:52</td><td>Two twisted tunnels in one picture.</td></tr>
+<tr><td>2:23</td><td>A twisting object with a mirror surface.</td></tr>
+<tr><td>2:44</td><td>A turning box whose sides light up and throw beams.</td></tr>
+<tr><td>3:04</td><td>A camera flight around words and boxes, with the greetings scrolling by.</td></tr>
+<tr><td>3:34</td><td>The word "purple" made of dots that grow and shrink, then a fade to black.</td></tr>
+</table>
+<h2>The archive</h2>
+<table><tr><th>file</th><th>what it is</th></tr>
+<tr><td><code>PLASTIK.EXE</code></td><td>the DOS version: Watcom C, PMODE/W extender, MIDAS Sound System, VESA 2.0</td></tr>
+<tr><td><code>PLASTIKW.EXE</code></td><td>the Windows version (DirectDraw)</td></tr>
+<tr><td><code>PLASTIK.DLL</code></td><td>not a library but an archive: 33 pictures, a 3D Studio scene and its visibility lists</td></tr>
+<tr><td><code>SYSTEM.XM</code></td><td>the music, a FastTracker 2 module</td></tr></table>
+</main></body></html>

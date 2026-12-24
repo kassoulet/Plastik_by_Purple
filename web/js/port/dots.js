@@ -26,7 +26,7 @@ function fadedPalettes(palette) {
 
 export class Dots {
   // picture = purprast.pcx (640x300), colours = sidstf.pcx (only its palette is used), as returned by readPcx.
-  // leftover = the 8-bit buffer the previous scene (G) left behind: it is what the very first frame shows.
+  // leftover = the 8-bit disc buffer that scene B left behind: it is what the very first frame shows.
   constructor(picture, colours, leftover = null) {
     this.brightness = picture.pixels;
     this.palettes = fadedPalettes(colours.palette);

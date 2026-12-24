@@ -3,16 +3,16 @@
 // Compares the whole 640x400 RGB565 screen: the demo runs in high colour, so there is no separate palette, palettes are part of the pixels.
 // Also checks that both end at the same frame when TO is past the end.  Exit code 0 = every compared frame identical.  FROM shows the port's
 // seek: use it with split ranges.  STANDALONE=1: scenes B, E and H start without the picture of the scene before, so their frame 0 differs.
+// tools/chain-test.mjs checks the scenes in a row, with those pictures passed on by the port itself.
 import fs from 'fs';
 import {readPcx} from '../web/js/port/pcx.js';
 import {SCENES} from '../web/js/port/scenes.js';
+import {makeOracle, runtime} from './oracle.mjs';
 const [id, from = '0', to = '99999'] = process.argv.slice(2), scene = SCENES[id], first = +from, last = +to;
 if (!scene || !(first <= last)) { console.error('usage: node tools/port-test.mjs ' + Object.keys(SCENES).join('|') + ' [FROM TO]'); process.exit(2); }
 const web = new URL('../web/', import.meta.url), song = JSON.parse(fs.readFileSync(new URL('assets/system-times.json', web)));
 
-// the oracle
-const recompiled = await import(new URL(`js/plastik-${id}-scene.mjs`, web)), runtime = await import(new URL('js/x86rt.mjs', web));
-const oracle = new recompiled[id.toUpperCase() + 'Scene'](recompiled.unpackInit(fs.readFileSync(new URL(`assets/plastik-${id}-init.bin`, web))), song, scene.firstFrame);
+const oracle = await makeOracle(id, song);
 
 // the port
 const files = Object.fromEntries(scene.files.map(name => {
@@ -31,16 +31,11 @@ const port = scene.create(files, song, options), screen = new Uint16Array(640 * 
 
 let nonBlack = 0, compared = 0, different = 0, milliseconds = 0, ended = false;
 for (let n = 0; n <= last; n++) {
-  let expected;
-  try { expected = oracle.step(); } catch (error) {
-    // the recompile of scene G has no code for the end of the scene, it stops there with this error
-    if (id !== 'g' || !/non-generated function 4990c/.test(error.message)) throw error;
-  }
-  if (!expected) { ended = true; break; }
+  const reference = oracle.step();
+  if (!reference) { ended = true; break; }
   if (n < first) continue;
   const start = performance.now(), alive = port.frame(n, picture);
   milliseconds += performance.now() - start;
-  const reference = new Uint16Array(expected.buffer, expected.byteOffset, 640 * 400);
   let pixels = 0;
   if (reference.some(v => v)) nonBlack++; else if (process.env.ALL) console.log(`frame ${n}: reference is black`);
   if (alive) { for (let i = 0; i < screen.length; i++) if (screen[i] !== reference[i]) pixels++; } else pixels = screen.length;

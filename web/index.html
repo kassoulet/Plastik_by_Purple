@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PLASTIK - Purple 1998, web player</title>
+<title>PLASTIK - Purple 1998, JS port</title>
+<meta name="description" content="Plastik (Purple, 1998), a DOS demo rewritten scene by scene as readable JavaScript and drawn live in the browser.">
+<link rel="stylesheet" href="site.css">
 <style>
-:root{--bg:#0c0a10;--fg:#e0dce8;--ac:#b070e0;--bd:#3a3448}
-*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center}
 header{margin:10px 12px 0;text-align:center}h1{font-size:18px;margin:0;letter-spacing:4px}small{opacity:.7}
-#stage{position:relative;aspect-ratio:8/5;width:min(calc(100% - 24px),calc((100vh - 140px)*8/5));background:#000;border:1px solid var(--bd);margin:8px 12px}
+#stage{position:relative;aspect-ratio:8/5;width:min(calc(100% - 24px),calc((100vh - 190px)*8/5));background:#000;border:1px solid var(--bd);margin:8px 12px}
 canvas{width:100%;height:100%;display:block;object-fit:fill}
 #stage:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border:0;margin:0;display:flex;align-items:center;justify-content:center}
 #stage:fullscreen canvas{width:min(100vw,100vh*8/5);height:min(100vh,100vw*5/8)}
@@ -17,15 +17,28 @@ button:hover,button:focus-visible{border-color:var(--ac);outline:none}
 #bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;width:calc(100% - 24px);max-width:1000px;margin:2px 12px 8px}
 #seek{flex:1 1 200px;min-width:0;accent-color:var(--ac)}#vol{width:80px;accent-color:var(--ac)}
 #tm{font-variant-numeric:tabular-nums;white-space:nowrap}
-a{color:var(--ac)}kbd{border:1px solid #777;border-radius:3px;padding:0 4px;background:#222;font-size:12px}
 #note{max-width:760px;margin:0 12px 12px;font-size:13px;opacity:.85;text-align:center}
 </style></head><body>
+<nav class="site"><span class="brand">PLASTIK</span><a class="on" href="index.html">Player</a><a href="about.html">The demo</a><a href="porting.html">How it was ported</a><a href="writeups/WRITEUP-effects.html">Effects write-up</a><a href="writeups/WRITEUP-asm.html">Asm write-up</a><a href="https://github.com/kassoulet/Plastik_by_Purple">Source</a></nav>
 <header><h1>PLASTIK</h1><small>Purple - The Party 1998 - 640x400 square pixels (16:10)</small></header>
-<p class="wip" style="border:1px solid #c90;padding:.5em .8em;margin:.8em 0"><b>Work in progress:</b> this player still runs a <i>mechanical translation</i> of the original machine code (one line of JavaScript per x86 instruction), not a real port. A readable JavaScript port, effect by effect, is planned and will replace it; the translation is kept only as a reference to check the port against.</p>
-
 <div id="stage"><canvas id="cv" width="640" height="400"></canvas>
  <div id="go"><h2 style="margin:0">PLASTIK</h2><div id="gomsg">Loading...</div><button id="gob" class="pri" hidden>Play</button><small>Sound starts with this click. <kbd>Space</kbd> pause, <kbd>&larr;</kbd><kbd>&rarr;</kbd> seek, <kbd>F</kbd> fullscreen.</small></div></div>
 <div id="bar"><button id="pp">Play</button><button id="b5">-5s</button><input id="seek" type="range" min="0" max="2304" value="0" aria-label="Seek"><button id="f5">+5s</button><span id="tm">0:00 / 0:00</span>
  <button id="mute">Vol</button><input id="vol" type="range" min="0" max="100" value="100" aria-label="Volume"><button id="fs">Fullscreen</button></div>
-<p id="note">Every picture is drawn live by JavaScript: the original x86 code of each scene, recompiled to JS and checked bit-exact against an emulator&#39;s frames (scenes A to H, 0 - 225 s). The music is SYSTEM.XM played by libopenmpt, not the original MIDAS mixer. See the <a href="writeups/WRITEUP-effects.html">write-ups</a> for the state of the reverse engineering.</p>
+<p id="note">Every picture is computed live in your browser by a readable JavaScript port of the demo. The music is the original module, played by libopenmpt.</p>
+<section class="sec"><h2>What you are watching</h2>
+<p><b>Plastik</b> is a DOS and Windows demo by <b>Purple</b> (1998). Its eight scenes were reverse engineered and rewritten by hand as JavaScript, one module per scene (<code>js/port/</code>), and run in a Web Worker from the demo's own pictures and models. No video and no captured frames are shipped. All 5257 frames were compared, in one run from start to end, with a bit-exact reference of the original code: 0 differing pixels (<a href="porting.html">what that covers and what it does not</a>).</p></section>
+<section class="sec"><h2>Scenes</h2><p>Frames drawn by the port. Click one to jump there.</p>
+<div class="gal">
+<a href="#" data-t="21.49"><img loading="lazy" src="assets/g0500.webp" alt="the opening: a rippling wireframe, the five names and the title" width="640" height="400"><span><b>0:21</b> the opening: a rippling wireframe, the five names and the title</span></a>
+<a href="#" data-t="64.35"><img loading="lazy" src="assets/g1500.webp" alt="a swarm of pyramids beside pulsing discs" width="640" height="400"><span><b>1:04</b> a swarm of pyramids beside pulsing discs</span></a>
+<a href="#" data-t="87.92"><img loading="lazy" src="assets/g2050.webp" alt="rising into orbit over Gellerup, Aarhus" width="640" height="400"><span><b>1:27</b> rising into orbit over Gellerup, Aarhus</span></a>
+<a href="#" data-t="128.64"><img loading="lazy" src="assets/g3000.webp" alt="a double twisted tunnel" width="640" height="400"><span><b>2:08</b> a double twisted tunnel</span></a>
+<a href="#" data-t="152.64"><img loading="lazy" src="assets/g3560.webp" alt="a writhing mirror object" width="640" height="400"><span><b>2:32</b> a writhing mirror object</span></a>
+<a href="#" data-t="175.78"><img loading="lazy" src="assets/g4100.webp" alt="a box with beams of light" width="640" height="400"><span><b>2:55</b> a box with beams of light</span></a>
+<a href="#" data-t="188.64"><img loading="lazy" src="assets/g4400.webp" alt="greetings in a 3D Studio scene" width="640" height="400"><span><b>3:08</b> greetings in a 3D Studio scene</span></a>
+<a href="#" data-t="216.92"><img loading="lazy" src="assets/g5060.webp" alt="the closing logo made of dots" width="640" height="400"><span><b>3:36</b> the closing logo made of dots</span></a>
+</div></section>
+<footer class="site">Original demo by Purple (1998): code vipa and rbecue, graphics thorsten and mads, music mystical. <a href="https://github.com/kassoulet/Plastik_by_Purple">Port and reverse engineering on GitHub</a>.</footer>
+<script>document.querySelectorAll('.gal a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); window.pl?.seek(+a.dataset.t); document.getElementById('stage').scrollIntoView({behavior: 'smooth', block: 'center'}); }));</script>
 <script type="module" src="js/main.js"></script></body></html>

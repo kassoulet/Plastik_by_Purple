@@ -128,3 +128,15 @@ Choice: D first (fewest functions, tables already understood), then H (one loop 
 - G: its own flat triangle filler (0x49d84) starts at trunc(y) but takes the edges at the next whole line, so shapes sit up to a line high. The random noise written each frame (0x49840) lands above the visible picture and is left out.
 - Which coverage: `case` lines of G executed over 704 frames = 5,779 of 10,985 instructions (counter patched into a scratch copy of the generated file); reading only those made the scene tractable.
 - All eight scenes are now ported. Not done: a script that plays them in a row (frame 0 of B, E and H needs the previous scene's buffer), the player, any browser run, audio.
+
+## Session 9 (2026-12-24): the port in one run, new player, cut-over
+- Chain: `web/js/port/demo.js` plays A to H (5257 frames), `tools/chain-test.mjs` compares it with the recompile and takes nothing from it: 5257/5257 frames, 0 differing.
+- **Correction to session 8:** the 8-bit buffer that H shows in its frame 0 is not G's but B's: B's disc buffer after its last picture, 0 of 192,000 bytes differ (101,216 non-zero). A, C, D, E, F and G leave that buffer empty in the recompile. Likewise measured: B starts with A's last picture and E with D's, 0 differing.
+- For H, B has to draw one more picture than it shows (the picture drawn after the last present, before the end test).
+- Between scenes nothing is drawn. After G, H starts in the next frame; H fades to black, the original exits after flip 5257, the player keeps the last (black) picture until the music ends.
+- Timing: row times of `system-times.json` against the system libopenmpt (`moralhardcandy-patched/tools/mptrows.py`): at most 1 ms late (its 1 ms sampling) for all rows up to the end of order 43. libopenmpt ends the song at 225.28 s, `xmtime.py` goes on through order 44 to 230.4 s; no frame depends on that part. The player's length is now 5258 * 3/70 = 225.34 s (was 230.4). Player frame = floor(t * 70/3) - 1, as before (the picture is shown one flip after it is drawn). The old player left out the last frame of H.
+- Seek: `tools/seek-test.mjs`, 407 jumps, 0 differing. C and F must work through the frames in between and yield every 10 frames; the others only run logic.
+- Aspect: stays 16:10 with square pixels (commit db7c362, reason in the README).
+- C goes up, not down: it zooms out from the ground. Module renamed from descent.js to `ascent.js`.
+- Cut-over: `plastik-*.mjs`, `scene.mjs`, `x86rt.mjs` and `plastik-*-init.bin` moved from `web/` to `re/oracle/`; tools read them there through `tools/oracle.mjs`. `tools/bench-browser.mjs` (timed the recompile in Chrome) removed.
+- Test pitfall: the first fftest compared the player's clock with the raw position of the module player and saw a constant 248 ms, just under its limit. That is the audio latency Firefox reports, which the player subtracts on purpose; the test now compares with the position minus latency.

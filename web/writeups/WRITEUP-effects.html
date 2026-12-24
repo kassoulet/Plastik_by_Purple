@@ -4,8 +4,11 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>PLASTIK - effects (work in progress)</title>
+  <title>PLASTIK - how the effects work</title>
   <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
     div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -47,115 +50,169 @@
 <nav id="wunav"><a href="../index.html">&larr; the demo</a> <a href="WRITEUP-asm.html">asm</a> <a href="WRITEUP-effects.html">effects</a> <a href="https://github.com/kassoulet/Plastik_by_Purple">README on GitHub</a></nav>
 <nav id="TOC" role="doc-toc">
 <ul>
-<li><a href="#plastik---effects-work-in-progress"
-id="toc-plastik---effects-work-in-progress">PLASTIK - effects (work in
-progress)</a>
+<li><a href="#plastik---how-the-effects-work"
+id="toc-plastik---how-the-effects-work">PLASTIK - how the effects
+work</a>
 <ul>
-<li><a href="#structure" id="toc-structure">Structure</a></li>
-<li><a href="#assets" id="toc-assets">Assets</a></li>
-<li><a href="#3d-engine" id="toc-3d-engine">3D engine</a></li>
-<li><a href="#not-done" id="toc-not-done">Not done</a></li>
-<li><a href="#scene-d-in-the-player"
-id="toc-scene-d-in-the-player">Scene D in the player</a></li>
-<li><a href="#scenes-a-and-b-ported-by-recompilation"
-id="toc-scenes-a-and-b-ported-by-recompilation">Scenes A and B (ported
-by recompilation)</a></li>
-<li><a href="#scenes-c-e-f-and-h-ported-by-recompilation"
-id="toc-scenes-c-e-f-and-h-ported-by-recompilation">Scenes C, E, F and H
-(ported by recompilation)</a></li>
+<li><a href="#a-the-wireframe-that-explodes"
+id="toc-a-the-wireframe-that-explodes">A: the wireframe that
+explodes</a></li>
+<li><a href="#b-the-swarm" id="toc-b-the-swarm">B: the swarm</a></li>
+<li><a href="#c-up-into-orbit" id="toc-c-up-into-orbit">C: up into
+orbit</a></li>
+<li><a href="#d-two-tunnels-in-one" id="toc-d-two-tunnels-in-one">D: two
+tunnels in one</a></li>
+<li><a href="#e-the-mirror-object" id="toc-e-the-mirror-object">E: the
+mirror object</a></li>
+<li><a href="#f-the-light-box" id="toc-f-the-light-box">F: the light
+box</a></li>
+<li><a href="#g-the-greetings" id="toc-g-the-greetings">G: the
+greetings</a></li>
+<li><a href="#h-the-logo-of-dots" id="toc-h-the-logo-of-dots">H: the
+logo of dots</a></li>
+<li><a href="#what-the-port-leaves-out"
+id="toc-what-the-port-leaves-out">What the port leaves out</a></li>
 </ul></li>
 </ul>
 </nav>
-<h1 id="plastik---effects-work-in-progress">PLASTIK - effects (work in
-progress)</h1>
-<p>Nothing here is ported yet: the frames in the web player are captured
-from the original code running under Unicorn (see README, "Exact vs
-approximated").</p>
-<h2 id="structure">Structure</h2>
-<p><code>main</code> (0x2aa..) calls eight scene functions in order,
-each guarded by a quit flag. Every scene is a fixed-step loop on the 70
-Hz tick counter, switching on the XM (order:row) position.</p>
+<h1 id="plastik---how-the-effects-work">PLASTIK - how the effects
+work</h1>
+<p>Eight scenes in a row, each a loop with a fixed step: 70 logic steps
+per second, driven by the display refresh, with events triggered by the
+position (order:row) of the music. The pictures are 640x300 in 16-bit
+colour between two black bars. Module names refer to the port,
+<code>web/js/port/</code>.</p>
 <table>
 <thead>
 <tr>
 <th>scene</th>
-<th>function</th>
+<th>original code</th>
 <th>starts</th>
-<th>what it shows (from captured frames)</th>
+<th>module</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>A</td>
 <td>0x28264</td>
-<td>0.0 s (0:0)</td>
-<td>credit names as lit sphere sprites, "plastik" logo, star field</td>
+<td>0:00</td>
+<td><code>wireframe.js</code></td>
 </tr>
 <tr>
 <td>B</td>
 <td>0x26278</td>
-<td>41.0 s (7:63)</td>
-<td>flat-shaded shards flying over a 640x400 picture</td>
+<td>0:41</td>
+<td><code>swarm.js</code>, <code>discs.js</code></td>
 </tr>
 <tr>
 <td>C</td>
 <td>0x22af4</td>
-<td>81.9 s (16:0)</td>
-<td>not yet described</td>
+<td>1:22</td>
+<td><code>ascent.js</code></td>
 </tr>
 <tr>
 <td>D</td>
 <td>0x1ddb4</td>
-<td>112.8 s (22:1)</td>
-<td>rotating stained-glass tunnel: a 40x19 grid of 16-pixel blocks warps
-a 256x256 texture, lit through a 32-level palette table (fade to black
-and to white)</td>
+<td>1:52</td>
+<td><code>tunnel.js</code></td>
 </tr>
 <tr>
-<td>E-H</td>
-<td>0x24168, 0x21e40, 0x2747c, 0x29634</td>
-<td>later</td>
-<td>not yet described</td>
+<td>E</td>
+<td>0x24168</td>
+<td>2:23</td>
+<td><code>mirror.js</code></td>
+</tr>
+<tr>
+<td>F</td>
+<td>0x21e40</td>
+<td>2:44</td>
+<td><code>lightbox.js</code>, <code>perspective.js</code></td>
+</tr>
+<tr>
+<td>G</td>
+<td>0x2747c</td>
+<td>3:04</td>
+<td><code>greetings.js</code>, <code>studio3d.js</code></td>
+</tr>
+<tr>
+<td>H</td>
+<td>0x29634</td>
+<td>3:34</td>
+<td><code>dots.js</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="assets">Assets</h2>
-<p><code>PLASTIK.DLL</code> is a flat archive: 33 PCX (credit names,
-environment map, aerial photo maps, clouds, 2200x100 greetings strip),
-one 3DS scene (<code>lugter2.3ds</code>), and
-<code>kola.bit</code>/<code>kola.idx</code> (3890 offsets into a
-bit-packed stream, unparsed, scene unknown).</p>
-<h2 id="3d-engine">3D engine</h2>
-<p>Pure x87 + integer. The 3DS loader builds a node hierarchy, normals
-and light tables at start-up (the "Doing hierarchy" and "Calculating
-lighttables" messages). Output is RGB565 at 640x400, triple buffered. A
-pixel pack routine at 0x2accc reads the colour channels from the bytes
-of a double (hypothesis, tables not yet decoded).</p>
-<h2 id="not-done">Not done</h2>
-<p>Every effect renderer except scene D (A, B, C, E-H are still the
-captured video), the exact per-scene timings of C-H, and kola.bit.</p>
-<h2 id="scene-d-in-the-player">Scene D in the player</h2>
-<p>Rotating stained-glass tunnel (112.7 s to 143.4 s): a 40x19 grid of
-16x16 blocks warps a 256x256 texture into a 640x300 picture centred in
-the 640x400 mode; each block is 8x8 bilinear texels drawn 2x2, shaded
-through a 64x768-byte palette-scale table. It is rendered live by the
-recompiled original and matches the emulator's frames pixel for pixel
-(see README for the caveats).</p>
-<h2 id="scenes-a-and-b-ported-by-recompilation">Scenes A and B (ported
-by recompilation)</h2>
-<p>A is an 8-bit software renderer (640x300 index buffer, palette row
-per fade level, anti-aliased lines, alpha-blended fade); B is a
-flat-shaded 3D polygon engine writing RGB565 directly. Both run as the
-original code recompiled to JS and match the emulator frame for frame;
-see <code>re/NOTES.md</code> for the hand-ported loops and natives.</p>
-<h2 id="scenes-c-e-f-and-h-ported-by-recompilation">Scenes C, E, F and H
-(ported by recompilation)</h2>
-<p>C shows a photo with a scrolling column of digits, E a rotating shiny
-3D object in front of a striped background, H the "purple" logo built
-from discs (it runs 250 flips until the demo exits). All three are the
-original code recompiled to JS, bit-exact against the emulator's frames;
-see <code>re/NOTES.md</code> for sizes and browser speed. F (3824..4302)
-and G (4302..5006) are ported the same way: every scene is now live
-JavaScript and the player ships no video.</p>
+<h2 id="a-the-wireframe-that-explodes">A: the wireframe that
+explodes</h2>
+<p><img src="web/assets/g0500.webp" /></p>
+<p>A model of 1920 separate triangles turns in front of the camera. Two
+edges of each are drawn as smooth lines that add light to an 8-bit
+picture, which a palette then colours, so crossing lines glow. Every
+coordinate c is scaled by 1 + sin(c) / stiffness. At rest the stiffness
+is 1024 and the ripple cannot be seen; on certain rows of the music it
+drops to 1, 2 or 3, the model bursts, and settles again as the stiffness
+recovers. The five names and the title are blended in on top.</p>
+<h2 id="b-the-swarm">B: the swarm</h2>
+<p><img src="web/assets/g1500.webp" /></p>
+<p>Up to 130 small pyramids sit on a turning sphere. Each gets its own
+matrix that makes it look at a target circling around the scene, so they
+all turn together like a school of fish. The sides are flat-coloured and
+drawn far to near. The discs on the right are drawn with smooth edges: a
+pass by lines handles the steep parts of the outline, a pass by columns
+the flat ones.</p>
+<h2 id="c-up-into-orbit">C: up into orbit</h2>
+<p><img src="web/assets/g2050.webp" /></p>
+<p>Three aerial photographs are nested: the third is pasted at half size
+into the middle of the second, and that into the first. The view starts
+close to the ground in the innermost one and pulls away at a steady
+rate; whenever the zoom has changed by a factor of two the next larger
+photograph takes over, so there is always enough detail. Two layers of
+clouds rush past and everything fades to grey, while ten counters run
+down. The screen is never cleared, which is why the three pictures that
+flash near the end leave their silhouettes behind.</p>
+<h2 id="d-two-tunnels-in-one">D: two tunnels in one</h2>
+<p><img src="web/assets/g3000.webp" /></p>
+<p>For each corner of a grid of 16-pixel blocks a ray is cast from
+inside an elliptic cylinder; where it meets the wall gives the texture
+position, and the distance gives the light. This is done twice, with the
+axes exchanged, and the two texture positions are added while the darker
+light is kept. The blocks are filled by interpolation, with 8x8 filtered
+samples each drawn as 2x2 pixels. The colours come from a table that
+fades every palette entry to black and to white.</p>
+<h2 id="e-the-mirror-object">E: the mirror object</h2>
+<p><img src="web/assets/g3560.webp" /></p>
+<p>The rotation angle of a vertex depends on its distance from the
+centre and on the time, which twists the object. The surface is an
+environment map: the x and y of the turned normal are used directly as
+the position in a picture of the surroundings. On a few beats the edges
+light up as smooth lines.</p>
+<h2 id="f-the-light-box">F: the light box</h2>
+<p><img src="web/assets/g4100.webp" /></p>
+<p>For every picture drawn, random numbers choose which of the six sides
+are lit. A lit side that faces the viewer throws a beam: 150 discs on a
+line outwards, added up in a light map that fades the picture to white
+(the trick that makes this cheap is in the <a
+href="WRITEUP-asm.html">asm write-up</a>). The box has
+perspective-correct textures.</p>
+<h2 id="g-the-greetings">G: the greetings</h2>
+<p><img src="web/assets/g4400.webp" /></p>
+<p>A scene from 3D Studio, read from <code>lugter2.3ds</code>: ten
+objects, two lights and a camera on a curve through 17 points. The
+triangles have one colour each, computed when the scene is loaded, and a
+precomputed list says which of them can be seen at each moment. Three of
+the boxes also show their edges. The greetings scroll over the picture
+and are simply added to it.</p>
+<h2 id="h-the-logo-of-dots">H: the logo of dots</h2>
+<p><img src="web/assets/g5060.webp" /></p>
+<p>A flat grid of 96x80 points turns and moves towards the camera and
+away. Each point looks up the brightness of the logo at the place where
+it lands on the screen and becomes a disc of that size. The logo itself
+never moves; only the grid that samples it does. At the end the palette
+fades to black.</p>
+<h2 id="what-the-port-leaves-out">What the port leaves out</h2>
+<p>The frames-per-second display of the debug key, and the noise that
+scene G writes just above the visible picture. How exact the port is,
+and what was fitted, is in the <a
+href="https://github.com/kassoulet/Plastik_by_Purple/blob/main/README.md">README</a>.</p>
 </body>
 </html>

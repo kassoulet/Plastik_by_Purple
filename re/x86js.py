@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""x86js.py - static recompiler: objdump (intel) listing of the original's code -> JavaScript (web/js/plastik-d.gen.mjs).
+"""x86js.py - static recompiler: objdump (intel) listing of the original's code -> JavaScript (re/oracle/js/plastik-d.gen.mjs).
 Only the instruction subset scene D needs (integer + x87).  Usage: x86js.py OUT.mjs LISTING.dis... -- ENTRY...   (see re/NOTES.md)
 Registers/flags/x87 stack are module globals, memory is one flat DataView (rt.mjs).  x87 ops are decoded from the opcode bytes, not the text
 (objdump's fsub/fdiv mnemonics are reversed in some forms).  Natives (calls we do not translate) are named in NATIVE."""

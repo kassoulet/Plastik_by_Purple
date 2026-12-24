@@ -1,4 +1,4 @@
-"""Pack the scene D entry state (harness.py DUMPDE=x.npz STOPDE=1) into web/assets/plastik-d-init.bin.
+"""Pack the scene D entry state (harness.py DUMPDE=x.npz STOPDE=1) into re/oracle/assets/plastik-d-init.bin.
 Layout: [RAM 0x100000..0x11c000 (.data)] [RAM 0xb35000..0xb46000 (shade table at 0xb35680, not built by D)] [texture 64K] [pal0 768] [stack esp-0x2000..esp+0x100]
 Everything else D reads it builds itself (found by zeroing each non-empty 4K page: only these two RAM ranges matter)."""
 import numpy as np,sys

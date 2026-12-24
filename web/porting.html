@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLASTIK - how it was ported</title>
+<meta name="description" content="How Plastik was unpacked, emulated, and rewritten as readable JavaScript, and how the result was checked.">
+<link rel="stylesheet" href="site.css">
+</head><body>
+<nav class="site"><span class="brand">PLASTIK</span><a href="index.html">Player</a><a href="about.html">The demo</a><a class="on" href="porting.html">How it was ported</a><a href="writeups/WRITEUP-effects.html">Effects write-up</a><a href="writeups/WRITEUP-asm.html">Asm write-up</a><a href="https://github.com/kassoulet/Plastik_by_Purple">Source</a></nav>
+<main class="doc">
+<h1>How it was ported</h1>
+<p class="lead">Every scene was rewritten by hand from the machine code and compared frame by frame with a reference that runs the original instructions.</p>
+<div class="flow">
+<div class="row"><span class="box"><b>PLASTIK.EXE</b></span><span class="arr">&rarr; its own loader under Unicorn &rarr;</span><span class="box"><b>memory image</b></span><span class="arr">&rarr; DOS, VESA and sound stubs &rarr;</span><span class="box"><b>captured frames</b></span></div>
+<div class="row"><span class="box"><b>machine code</b></span><span class="arr">&rarr; mechanical translation &rarr;</span><span class="box"><b>reference</b>, offline</span><span class="arr">&harr; same pixels as the capture</span></div>
+<div class="row"><span class="box"><b>readable port</b></span><span class="arr">&harr; every pixel of every frame &harr;</span><span class="box"><b>reference</b></span></div></div>
+<h2>1. The reference</h2>
+<p>The EXE was unpacked by running its own loader in the Unicorn emulator, and then run there with stand-ins for DOS, VESA and the sound system. A translator turned the code of each scene into JavaScript, one line per instruction. That version gives the emulator's pictures, but it explains nothing. It was the player on this page until December 2026 and is now only a test tool in the repository.</p>
+<h2>2. The port</h2>
+<p>Each scene became a module with named variables that reads the demo's own files. Exactness is mostly a matter of rounding: where the original stores a 32-bit float the port uses <code>Math.fround</code>, and overflows that the processor turns into -2<sup>31</sup> are reproduced, because they are visible.</p>
+<h2>3. One run</h2>
+<p>The scenes share picture buffers, and three of them show their buffer before drawing into it. The second scene opens with the last picture of the first, the fifth with the last tunnel, and the last scene, for one frame, with the discs of the second. The port passes these pictures on itself.</p>
+<h2>4. The player</h2>
+<p>A worker computes the picture for the time the music has reached. A jump restarts the logic at the start of the scene and runs it up to that time, drawing only what later pictures need.</p>
+<h2>What is exact and what is not</h2>
+<table><tr><th>what</th><th>state</th></tr>
+<tr><td>5257 frames, one run</td><td>0 differing pixels against the reference</td></tr>
+<tr><td>the reference</td><td>agrees with the emulator on the frames compared; for scene D only seven frames were compared directly, and the last frame of the demo has no emulator frame</td></tr>
+<tr><td>frame rate</td><td>one picture every 3/70 s, as in the capture. The original drew as many as the computer allowed; the movement does not depend on it, but the random lights of the box scene and, slightly, the sizes of the closing dots do</td></tr>
+<tr><td>greetings scene</td><td>the lighting of the objects and the rounding of the camera path were fitted to values found in memory, not read from the loader's code; the pictures then agree</td></tr>
+<tr><td>constants</td><td>a few start values left over from earlier parts of the program are stored as numbers</td></tr>
+<tr><td>music</td><td>libopenmpt instead of the original MIDAS mixer. The timing of the rows agrees within a millisecond; the sound was not compared</td></tr>
+<tr><td>shape</td><td>shown with square pixels (16:10): only then are the discs and the sphere round</td></tr></table>
+<p>The full log, failures included, is <a href="https://github.com/kassoulet/Plastik_by_Purple/blob/main/re/NOTES.md"><code>re/NOTES.md</code></a>.</p>
+</main></body></html>

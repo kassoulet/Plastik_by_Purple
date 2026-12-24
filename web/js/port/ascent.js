@@ -1,4 +1,4 @@
-// Scene C: falling from orbit.  A 320x200 window over a still background shows an endless zoom into three aerial photographs, nested one in
+// Scene C: rising from the ground into orbit.  A 320x200 window over a still background zooms out of three aerial photographs, nested one in
 // the other; two layers of clouds rush past, everything fades to grey, and ten counters run down beside it.  Three pictures flash over the
 // whole screen near the end and leave their black silhouettes behind.
 import {WIDTH, HEIGHT} from './screen.js';
@@ -56,7 +56,7 @@ function withNextInMemory(map, next) {
   return out;
 }
 
-export class Descent {
+export class Ascent {
   // files: pmap1..3 (photographs), cloud1..2, spysat6 (background), fl01..03 (flashes), aafont (font), as returned by readPcx
   constructor(files) {
     const [far, middle, near] = ['pmap1.pcx', 'pmap2.pcx', 'pmap3.pcx'].map(name => upsideDown(files[name]));

@@ -4,7 +4,7 @@
 import {musicPosition, stepsBeforePicture, stepTime} from './timing.js';
 import {Tunnel} from './tunnel.js';
 import {Dots} from './dots.js';
-import {Descent} from './descent.js';
+import {Ascent} from './ascent.js';
 import {Greetings} from './greetings.js';
 import {LightBox} from './lightbox.js';
 import {Mirror} from './mirror.js';
@@ -12,6 +12,8 @@ import {Swarm} from './swarm.js';
 import {Wireframe} from './wireframe.js';
 
 class Runner {
+  // How many frames a jump may go forward in one call.  Scenes that must work through the frames in between are advanced in small groups.
+  get stride() { return Infinity; }
   constructor(effect, song, firstFrame) { Object.assign(this, {effect, song, firstFrame, steps: 0}); }
   runTo(steps) {
     if (steps < this.steps) { this.effect.reset(); this.steps = 0; }
@@ -31,6 +33,7 @@ class DirectRunner extends Runner {
 
 // Scenes whose pictures depend on how many were drawn before: those that a jump leaves out are prepared but not drawn.
 class SequenceRunner extends Runner {
+  get stride() { return 10; }
   constructor(...args) { super(...args); this.drawn = -1; }        // number of the last frame drawn or skipped
   frame(n, screen) {
     if (n <= this.drawn) { this.effect.reset(); this.steps = 0; this.drawn = -1; }
@@ -60,6 +63,7 @@ class DelayedRunner extends Runner {
 
 // Scenes that draw over their previous picture: the frames in between are drawn too, without the parts that the next frame replaces.
 class OverdrawRunner extends Runner {
+  get stride() { return 10; }
   constructor(...args) { super(...args); this.drawn = -1; }        // number of the last frame drawn
   frame(n, screen) {
     if (n < this.drawn) { this.effect.reset(); this.steps = 0; this.drawn = -1; }
@@ -76,15 +80,16 @@ class OverdrawRunner extends Runner {
 const NAME_FILES = ['vipa.pcx', 'rbecue.pcx', 'mads.pcx', 'thorsten.pcx', 'mystical.pcx'];
 
 // files: PCX pictures (given to create() already decoded) and other files (given as bytes); model: a file of 16-bit numbers (given as Int16Array).
-// leftover: what the scene before left in the picture buffer, shown in frame 0 of B and E (RGB565) and H (8 bits).
+// leftover: what an earlier scene left in a picture buffer, shown in frame 0 of B and E (last picture of the scene before, RGB565) and of H (the
+// 8-bit disc buffer of B, the last scene before H that uses it).  demo.js passes it on.
 export const SCENES = {
   a: {name: 'wireframe', firstFrame: 0, files: [...NAME_FILES, 'design.pcx', 'adesign.pcx', 'flatcol.pcx'], model: 'model-a.bin',
     create: (files, song, {model}) => new DirectRunner(new Wireframe(files, model), song, 0)},
   b: {name: 'swarm', firstFrame: 955, files: ['desing1.pcx', 'flatcol.pcx', 'mp.pcx', 'ma.pcx'], model: 'model-b.bin',
     create: (files, song, {model, leftover} = {}) => new DelayedRunner(new Swarm(files, model, leftover), song, 955)},
-  c: {name: 'descent', firstFrame: 1912,
+  c: {name: 'ascent', firstFrame: 1912,
     files: ['pmap1.pcx', 'pmap2.pcx', 'pmap3.pcx', 'cloud1.pcx', 'cloud2.pcx', 'spysat6.pcx', 'fl01.pcx', 'fl02.pcx', 'fl03.pcx', 'aafont.pcx'],
-    create: (files, song) => new OverdrawRunner(new Descent(files), song, 1912)},
+    create: (files, song) => new OverdrawRunner(new Ascent(files), song, 1912)},
   d: {name: 'tunnel', firstFrame: 2629, files: ['text44.pcx'],
     create: (files, song) => new DirectRunner(new Tunnel(files['text44.pcx']), song, 2629)},
   e: {name: 'mirror', firstFrame: 3346, files: ['frakt.pcx', 'refmap.pcx', 'bp.pcx', 'ba.pcx'], model: 'model-e.bin',

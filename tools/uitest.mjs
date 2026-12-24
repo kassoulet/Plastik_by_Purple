@@ -1,4 +1,4 @@
-// UI smoke test (headless Chrome, CDP): play advances, pause holds, seek jumps, Right key = +5 s. Exit code 1 on failure.
+// UI smoke test (headless Chrome, CDP; tools/fftest.mjs is the fuller test, in Firefox): play advances, pause holds, seek jumps, Right key = +5 s. Exit code 1 on failure.
 import {spawn} from 'child_process';import fs from 'fs';import http from 'http';import path from 'path';import {fileURLToPath} from 'url';
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'../web');
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.wasm':'application/wasm'};
