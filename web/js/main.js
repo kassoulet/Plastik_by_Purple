@@ -6,7 +6,9 @@ let player = null, audio = null, music = null, started = false, playing = false,
 let base = 0, since = 0, volume = 1, muted = false, reported = null;       // time = base + seconds since then; reported = last word of the music player
 const clock = () => performance.now() / 1000;
 const time = () => Math.min(DURATION, playing ? base + clock() - since : base);
-const latency = () => (audio?.outputLatency || 0) + (audio?.baseLatency || 0);   // between the module player and the ear
+// between the module player and the ear; reading outputLatency can freeze the page for good in Firefox, so it is not read there; the picture is then early by that (unmeasured) delay
+const FIREFOX = /firefox/i.test(navigator.userAgent);
+const latency = () => (!FIREFOX && audio?.outputLatency || 0) + (audio?.baseLatency || 0);
 const setTime = seconds => { base = seconds; since = clock(); };
 const text = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
 
