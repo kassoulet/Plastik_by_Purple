@@ -1,5 +1,5 @@
 // node tools/port-test.mjs SCENE [FROM TO]     readable port (web/js/port) against the bit-exact recompile, frame by frame
-// SCENE = a | c | d | e | h, frames FROM..TO inclusive (default: the whole scene; a later FROM runs only the logic of the frames before it in the port).
+// SCENE = a | c | d | e | f | h, frames FROM..TO inclusive (default: the whole scene; a later FROM runs only the logic of the frames before it in the port).
 // Compares the whole 640x400 RGB565 screen: the demo runs in high colour, so there is no separate palette, palettes are part of the pixels.
 // Also checks that both end at the same frame when TO is past the end.  Exit code 0 = every compared frame identical.  FROM shows the port's
 // seek: use it with split ranges.  STANDALONE=1: scenes E and H start without the picture of the scene before, so their frame 0 differs.

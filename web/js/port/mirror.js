@@ -2,9 +2,10 @@
 // distance from the centre) and drift with time, which twists the object.  The mirror is an environment map: the texture coordinates of a
 // vertex are the x and y of its turned normal.  Two or three times the music lights up the edges of the triangles.
 import {WIDTH, HEIGHT} from './screen.js';
-import {FAR, classify, clipTriangle, project} from './clip.js';
+import {classify, clipTriangle, project} from './clip.js';
 import {drawFlatTriangle, drawTexturedTriangle} from './texture.js';
 import {drawLine565} from './lines.js';
+import {sortByDepth} from './depthsort.js';
 
 const {fround, trunc} = Math;
 const SCALE_X = 320, SCALE_Y = 149;                    // perspective; the original computes 149.99.. for y and cuts it
@@ -30,26 +31,6 @@ function vertexNormals(points, faces) {
     }
   }
   return sums.map((sum, i) => toInt32(sum * fround(1 / (counts[trunc(i / 3)] || 1))));
-}
-
-// Quicksort of triangle numbers by depth.  Written out because the order of equal depths shows in the picture.
-function sortByDepth(depth, order, first, last) {
-  for (;;) {
-    let low = first, high = last;
-    const pivot = depth[low + high >> 1];
-    while (low < high) {
-      while (depth[low] < pivot) low++;
-      while (depth[high] > pivot) high--;
-      if (low <= high) {
-        [depth[low], depth[high]] = [depth[high], depth[low]];
-        [order[low], order[high]] = [order[high], order[low]];
-        low++; high--;
-      }
-    }
-    if (high > first) sortByDepth(depth, order, first, high);
-    if (low >= last) return;
-    first = low;
-  }
 }
 
 export class Mirror {

@@ -5,6 +5,7 @@ import {musicPosition, stepsBeforePicture, stepTime} from './timing.js';
 import {Tunnel} from './tunnel.js';
 import {Dots} from './dots.js';
 import {Descent} from './descent.js';
+import {LightBox} from './lightbox.js';
 import {Mirror} from './mirror.js';
 import {Wireframe} from './wireframe.js';
 
@@ -22,6 +23,20 @@ class DirectRunner extends Runner {
     this.runTo(stepsBeforePicture(n));
     if (this.effect.finished) return false;
     this.effect.render(screen);
+    return true;
+  }
+}
+
+// Scenes whose pictures depend on how many were drawn before: those that a jump leaves out are prepared but not drawn.
+class SequenceRunner extends Runner {
+  constructor(...args) { super(...args); this.drawn = -1; }        // number of the last frame drawn or skipped
+  frame(n, screen) {
+    if (n <= this.drawn) { this.effect.reset(); this.steps = 0; this.drawn = -1; }
+    while (this.drawn < n) {
+      this.runTo(stepsBeforePicture(++this.drawn));
+      if (this.effect.finished) return false;
+      if (this.drawn < n) this.effect.skip(); else this.effect.render(screen);
+    }
     return true;
   }
 }
@@ -70,6 +85,8 @@ export const SCENES = {
     create: (files, song) => new DirectRunner(new Tunnel(files['text44.pcx']), song, 2629)},
   e: {name: 'mirror', firstFrame: 3346, files: ['frakt.pcx', 'refmap.pcx', 'bp.pcx', 'ba.pcx'], model: 'model-e.bin',
     create: (files, song, {model, leftover} = {}) => new DelayedRunner(new Mirror(files, model, leftover), song, 3346)},
+  f: {name: 'lightbox', firstFrame: 3824, files: ['wd40.pcx', 'slkkasse.pcx', 'lyskasse.pcx'],
+    create: (files, song) => new SequenceRunner(new LightBox(files), song, 3824)},
   h: {name: 'dots', firstFrame: 5006, files: ['purprast.pcx', 'sidstf.pcx'],
     create: (files, song, {leftover} = {}) => new DelayedRunner(new Dots(files['purprast.pcx'], files['sidstf.pcx'], leftover), song, 5006)},
 };
