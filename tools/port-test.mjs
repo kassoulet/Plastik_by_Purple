@@ -1,8 +1,8 @@
 // node tools/port-test.mjs SCENE [FROM TO]     readable port (web/js/port) against the bit-exact recompile, frame by frame
-// SCENE = a | c | d | e | f | h, frames FROM..TO inclusive (default: the whole scene; a later FROM runs only the logic of the frames before it in the port).
+// SCENE = a | b | c | d | e | f | h, frames FROM..TO inclusive (default: the whole scene; a later FROM runs only the logic of the frames before it in the port).
 // Compares the whole 640x400 RGB565 screen: the demo runs in high colour, so there is no separate palette, palettes are part of the pixels.
 // Also checks that both end at the same frame when TO is past the end.  Exit code 0 = every compared frame identical.  FROM shows the port's
-// seek: use it with split ranges.  STANDALONE=1: scenes E and H start without the picture of the scene before, so their frame 0 differs.
+// seek: use it with split ranges.  STANDALONE=1: scenes B, E and H start without the picture of the scene before, so their frame 0 differs.
 import fs from 'fs';
 import {readPcx} from '../web/js/port/pcx.js';
 import {SCENES} from '../web/js/port/scenes.js';
@@ -18,7 +18,7 @@ const oracle = new recompiled[id.toUpperCase() + 'Scene'](recompiled.unpackInit(
 const files = Object.fromEntries(scene.files.map(name => [name, readPcx(fs.readFileSync(new URL('assets/port/' + name, web)))]));
 const options = {};
 if (scene.model) options.model = new Int16Array(new Uint8Array(fs.readFileSync(new URL('assets/port/' + scene.model, web))).buffer);
-const leftovers = {e: [0xebea78, 2], h: [0xebea3c, 1]};   // pointer to the picture buffer, bytes per pixel
+const leftovers = {b: [0xebea78, 2], e: [0xebea78, 2], h: [0xebea3c, 1]};   // pointer to the picture buffer, bytes per pixel
 if (leftovers[id] && !process.env.STANDALONE) {
   const [pointer, size] = leftovers[id], buffer = runtime.rd32(pointer), bytes = runtime.m8.slice(buffer, buffer + 640 * 300 * size);
   options.leftover = size === 2 ? new Uint16Array(bytes.buffer) : bytes;

@@ -7,6 +7,7 @@ import {Dots} from './dots.js';
 import {Descent} from './descent.js';
 import {LightBox} from './lightbox.js';
 import {Mirror} from './mirror.js';
+import {Swarm} from './swarm.js';
 import {Wireframe} from './wireframe.js';
 
 class Runner {
@@ -74,10 +75,12 @@ class OverdrawRunner extends Runner {
 const NAME_FILES = ['vipa.pcx', 'rbecue.pcx', 'mads.pcx', 'thorsten.pcx', 'mystical.pcx'];
 
 // files: PCX pictures (given to create() already decoded); model: a file of 16-bit numbers (given as Int16Array).
-// leftover: what the scene before left in the picture buffer, shown in frame 0 of E (RGB565) and H (8 bits).
+// leftover: what the scene before left in the picture buffer, shown in frame 0 of B and E (RGB565) and H (8 bits).
 export const SCENES = {
   a: {name: 'wireframe', firstFrame: 0, files: [...NAME_FILES, 'design.pcx', 'adesign.pcx', 'flatcol.pcx'], model: 'model-a.bin',
     create: (files, song, {model}) => new DirectRunner(new Wireframe(files, model), song, 0)},
+  b: {name: 'swarm', firstFrame: 955, files: ['desing1.pcx', 'flatcol.pcx', 'mp.pcx', 'ma.pcx'], model: 'model-b.bin',
+    create: (files, song, {model, leftover} = {}) => new DelayedRunner(new Swarm(files, model, leftover), song, 955)},
   c: {name: 'descent', firstFrame: 1912,
     files: ['pmap1.pcx', 'pmap2.pcx', 'pmap3.pcx', 'cloud1.pcx', 'cloud2.pcx', 'spysat6.pcx', 'fl01.pcx', 'fl02.pcx', 'fl03.pcx', 'aafont.pcx'],
     create: (files, song) => new OverdrawRunner(new Descent(files), song, 1912)},

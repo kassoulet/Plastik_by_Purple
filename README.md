@@ -40,19 +40,20 @@ cd re && PL_MEM=... VIDEO=~/tmp/claude/plastik.mp4 RAW=~/tmp/claude/raw python3 
 Hand-written JavaScript, one module per scene, in `web/js/port/` (nothing in it imports the recompile, `x86rt.mjs` or a memory snapshot). The player still runs the recompile. Each scene is compared with the bit-exact recompile, whole 640x400 RGB565 screen (the demo is high colour, so palettes are part of the pixels), every frame:
 
 ```
-node tools/port-test.mjs a            # a | c | d | e | f | h, optionally FROM TO; exit code 0 = no frame differs
+node tools/port-test.mjs a            # a | b | c | d | e | f | h, optionally FROM TO; exit code 0 = no frame differs
 ```
 
 | scene | module | frames compared | differing | not exact / not checked |
 |---|---|---|---|---|
 | A, wireframe, names, title | `wireframe.js`, `lines.js` | 955 (0-954), same end | 0 | the FPS overlay (a debug key) is not ported |
+| B, swarm of pyramids | `swarm.js`, `discs.js`, `title.js`, `clip.js`, `texture.js`, `depthsort.js` | 957 (0-956), same end | 0 | frame 0 shows the last picture of scene A, taken from the recompile by the test |
 | C, descent with counters | `descent.js` | 717 (0-716), same end | 0 | the first line of the window can read one line past the photograph; the port supplies the bytes that lie there in the original's memory (block header + next picture). FPS overlay not ported. Frames 711-712 are black in both |
 | D, twisted tunnel | `tunnel.js` | 717 (0-716), same end | 0 | frame 0 is drawn black by rule: the original reads two unset stack values there, which gave black in the emulator run; on a real machine it could show something else |
 | E, twisting mirror object | `mirror.js`, `clip.js`, `texture.js`, `lines.js` | 478 (0-477), same end | 0 | frame 0 shows the last picture of scene D, taken from the recompile by the test. Two start values are left over from earlier scenes and are constants here: the twist counter (2870) and the flat drawing mode and colour of the first picture |
 | F, light box | `lightbox.js`, `perspective.js`, `clip.js`, `depthsort.js` | 478 (0-477), same end | 0 | the state of the random generator at the start (it picks the lit sides) is a constant read from the snapshot, and so are the two leftover memory words that make frame 0 white |
-| H, picture of dots | `dots.js` | 251 (0-250), same end | 0 | frame 0 shows the picture scene G left behind; the test takes that buffer from the recompile until G is ported (`STANDALONE=1`: frame 0 of E and H starts black and differs). Frame 250 has no emulator frame, only the recompile |
+| H, picture of dots | `dots.js` | 251 (0-250), same end | 0 | frame 0 shows the picture scene G left behind; the test takes that buffer from the recompile until G is ported (`STANDALONE=1`: frame 0 of B, E and H starts black and differs). Frame 250 has no emulator frame, only the recompile |
 
-Data: pictures from `PLASTIK.DLL`, copied unchanged to `web/assets/port/` (`python3 -I re/dll.py extract DIR`): the five names, `design.pcx`, `adesign.pcx` and the palette of `flatcol.pcx` (A), `pmap1-3`, `cloud1-2`, `spysat6`, `fl01-03` and `aafont` (C), `text44.pcx` (D), `purprast.pcx` and the palette of `sidstf.pcx` (H), `frakt`, `refmap`, `bp` and `ba` (E), `wd40`, `slkkasse` and `lyskasse` (F). The models of A and E are `model-a.bin` and `model-e.bin`, stored in `PLASTIK.EXE` (`re/unpack_clean.py RAM.bin`, then `re/port_mesh.py RAM.bin OUT_DIR`). Every table is computed. Music position and frame grid are those of the capture (see the table below); `sin`, `cos`, `atan2` and `log` are the JS `Math` functions, as in the recompile. Not checked: the port in a browser, and scenes B, G (not ported).
+Data: pictures from `PLASTIK.DLL`, copied unchanged to `web/assets/port/` (`python3 -I re/dll.py extract DIR`): the five names, `design.pcx`, `adesign.pcx` and the palette of `flatcol.pcx` (A), `pmap1-3`, `cloud1-2`, `spysat6`, `fl01-03` and `aafont` (C), `text44.pcx` (D), `purprast.pcx` and the palette of `sidstf.pcx` (H), `frakt`, `refmap`, `bp` and `ba` (E), `wd40`, `slkkasse` and `lyskasse` (F), `desing1`, `flatcol`, `mp` and `ma` (B). The models of A, B and E are `model-a.bin`, `model-b.bin` and `model-e.bin`, stored in `PLASTIK.EXE` (`re/unpack_clean.py RAM.bin`, then `re/port_mesh.py RAM.bin OUT_DIR`). Every table is computed. Music position and frame grid are those of the capture (see the table below); `sin`, `cos`, `atan2` and `log` are the JS `Math` functions, as in the recompile. Not checked: the port in a browser, and scene G (not ported).
 
 ## Exact vs approximated (kept honest)
 | item | state |

@@ -6,15 +6,14 @@ import {classify, clipTriangle, project} from './clip.js';
 import {drawFlatTriangle, drawTexturedTriangle} from './texture.js';
 import {drawLine565} from './lines.js';
 import {sortByDepth} from './depthsort.js';
+import {rgb565, Title} from './title.js';
 
 const {fround, trunc} = Math;
 const SCALE_X = 320, SCALE_Y = 149;                    // perspective; the original computes 149.99.. for y and cuts it
 const FIRST_COLOUR = 63454;                            // left over from an earlier scene
-const TITLE_X = 470, TITLE_SIZE = 126;
+const TITLE_X = 470;
 const at = (position, start) => position === start || position === start + 1;
 const toInt32 = value => Math.abs(value) < 2147483648 ? trunc(value) : -2147483648;   // like the x87 store
-
-const rgb565 = ({pixels, palette}) => Uint16Array.from(pixels, c => palette[c * 3] >> 1 << 11 | palette[c * 3 + 1] << 5 | palette[c * 3 + 2] >> 1);
 
 // Vertex normals: the unit normals of the faces are summed up in whole numbers, each addition cut, and divided by their count.
 function vertexNormals(points, faces) {
@@ -50,8 +49,7 @@ export class Mirror {
     this.cosine = Float32Array.from({length: 1024}, (_, i) => Math.cos(i * 2 * 0.0009765625 * 3.1415));
     this.background = rgb565(files['frakt.pcx']);
     this.reflection = rgb565(files['refmap.pcx']);
-    this.title = rgb565(files['bp.pcx']);
-    this.titleAlpha = files['ba.pcx'].pixels.map(v => v >> 3);
+    this.title = new Title(files['bp.pcx'], files['ba.pcx']);
     this.vertices = Array.from({length: vertexCount}, () => ({x: 0, y: 0, z: 0, screenX: 0, screenY: 0, outside: 0, u: 0, v: 0}));
     this.depth = new Int32Array(faceCount); this.order = new Int32Array(faceCount);
     this.picture = new Uint16Array(WIDTH * HEIGHT);
@@ -89,13 +87,7 @@ export class Mirror {
   // Shows the picture drawn before, with the title on it.
   show(screen) {
     screen.set(this.picture);
-    if (this.position < 0x1e00 || this.position > 0x2f00) return;
-    for (let y = 0; y < TITLE_SIZE; y++)
-      for (let x = 0; x < TITLE_SIZE; x++) {
-        const from = y * TITLE_SIZE + x, target = y * WIDTH + TITLE_X + x, alpha = this.titleAlpha[from];
-        const mix = (a, b) => a + trunc((b - a) * alpha / 32), under = screen[target], over = this.title[from];
-        screen[target] = mix(under >> 11, over >> 11) << 11 | mix(under >> 5 & 63, over >> 5 & 63) << 5 | mix(under & 31, over & 31);
-      }
+    if (this.position >= 0x1e00 && this.position <= 0x2f00) this.title.draw(screen, TITLE_X, 0);
   }
 
   // Draws the picture for the current state.
