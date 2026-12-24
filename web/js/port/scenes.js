@@ -5,6 +5,7 @@ import {musicPosition, stepsBeforePicture, stepTime} from './timing.js';
 import {Tunnel} from './tunnel.js';
 import {Dots} from './dots.js';
 import {Descent} from './descent.js';
+import {Greetings} from './greetings.js';
 import {LightBox} from './lightbox.js';
 import {Mirror} from './mirror.js';
 import {Swarm} from './swarm.js';
@@ -74,7 +75,7 @@ class OverdrawRunner extends Runner {
 
 const NAME_FILES = ['vipa.pcx', 'rbecue.pcx', 'mads.pcx', 'thorsten.pcx', 'mystical.pcx'];
 
-// files: PCX pictures (given to create() already decoded); model: a file of 16-bit numbers (given as Int16Array).
+// files: PCX pictures (given to create() already decoded) and other files (given as bytes); model: a file of 16-bit numbers (given as Int16Array).
 // leftover: what the scene before left in the picture buffer, shown in frame 0 of B and E (RGB565) and H (8 bits).
 export const SCENES = {
   a: {name: 'wireframe', firstFrame: 0, files: [...NAME_FILES, 'design.pcx', 'adesign.pcx', 'flatcol.pcx'], model: 'model-a.bin',
@@ -90,6 +91,8 @@ export const SCENES = {
     create: (files, song, {model, leftover} = {}) => new DelayedRunner(new Mirror(files, model, leftover), song, 3346)},
   f: {name: 'lightbox', firstFrame: 3824, files: ['wd40.pcx', 'slkkasse.pcx', 'lyskasse.pcx'],
     create: (files, song) => new SequenceRunner(new LightBox(files), song, 3824)},
+  g: {name: 'greetings', firstFrame: 4302, files: ['greets.pcx', 'lugter2.3ds', 'kola.idx', 'kola.bit'],
+    create: (files, song) => new DelayedRunner(new Greetings(files), song, 4302)},
   h: {name: 'dots', firstFrame: 5006, files: ['purprast.pcx', 'sidstf.pcx'],
     create: (files, song, {leftover} = {}) => new DelayedRunner(new Dots(files['purprast.pcx'], files['sidstf.pcx'], leftover), song, 5006)},
 };

@@ -1,5 +1,5 @@
 // node tools/port-test.mjs SCENE [FROM TO]     readable port (web/js/port) against the bit-exact recompile, frame by frame
-// SCENE = a | b | c | d | e | f | h, frames FROM..TO inclusive (default: the whole scene; a later FROM runs only the logic of the frames before it in the port).
+// SCENE = a | b | c | d | e | f | g | h, frames FROM..TO inclusive (default: the whole scene; a later FROM runs only the logic of the frames before it in the port).
 // Compares the whole 640x400 RGB565 screen: the demo runs in high colour, so there is no separate palette, palettes are part of the pixels.
 // Also checks that both end at the same frame when TO is past the end.  Exit code 0 = every compared frame identical.  FROM shows the port's
 // seek: use it with split ranges.  STANDALONE=1: scenes B, E and H start without the picture of the scene before, so their frame 0 differs.
@@ -15,7 +15,10 @@ const recompiled = await import(new URL(`js/plastik-${id}-scene.mjs`, web)), run
 const oracle = new recompiled[id.toUpperCase() + 'Scene'](recompiled.unpackInit(fs.readFileSync(new URL(`assets/plastik-${id}-init.bin`, web))), song, scene.firstFrame);
 
 // the port
-const files = Object.fromEntries(scene.files.map(name => [name, readPcx(fs.readFileSync(new URL('assets/port/' + name, web)))]));
+const files = Object.fromEntries(scene.files.map(name => {
+  const bytes = new Uint8Array(fs.readFileSync(new URL('assets/port/' + name, web)));
+  return [name, name.endsWith('.pcx') ? readPcx(bytes) : bytes];
+}));
 const options = {};
 if (scene.model) options.model = new Int16Array(new Uint8Array(fs.readFileSync(new URL('assets/port/' + scene.model, web))).buffer);
 const leftovers = {b: [0xebea78, 2], e: [0xebea78, 2], h: [0xebea3c, 1]};   // pointer to the picture buffer, bytes per pixel
@@ -28,7 +31,11 @@ const port = scene.create(files, song, options), screen = new Uint16Array(640 * 
 
 let nonBlack = 0, compared = 0, different = 0, milliseconds = 0, ended = false;
 for (let n = 0; n <= last; n++) {
-  const expected = oracle.step();
+  let expected;
+  try { expected = oracle.step(); } catch (error) {
+    // the recompile of scene G has no code for the end of the scene, it stops there with this error
+    if (id !== 'g' || !/non-generated function 4990c/.test(error.message)) throw error;
+  }
   if (!expected) { ended = true; break; }
   if (n < first) continue;
   const start = performance.now(), alive = port.frame(n, picture);

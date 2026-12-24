@@ -102,3 +102,32 @@ export function drawFlatTriangle(picture, colour, a, b, c) {
   lower.value = trunc(lower.step * (middleLine - y1) + x1 * ONE);
   fill(middleLine, lineOf(y2), middleIsLeft ? lower : long, middleIsLeft ? long : lower);
 }
+
+// A one-coloured triangle again, as drawn by the 3D Studio player of scene G: it starts on the line above the first whole one, so everything
+// sits up to a line higher.
+export function drawPlainTriangle(picture, colour, a, b, c) {
+  let top = a, middle = b, bottom = c;
+  if (top.screenY > middle.screenY) [top, middle] = [middle, top];
+  if (top.screenY > bottom.screenY) [top, bottom] = [bottom, top];
+  if (middle.screenY > bottom.screenY) [middle, bottom] = [bottom, middle];
+  const x0 = top.screenX, y0 = top.screenY, x1 = middle.screenX, y1 = middle.screenY, x2 = bottom.screenX, y2 = bottom.screenY;
+  const height = fround(y2 - y0), upperHeight = fround(y1 - y0), lowerHeight = fround(y2 - y1);
+  if (height === 0) return;
+  const longWidth = fround(x2 - x0), upperWidth = fround(x1 - x0), middleIsLeft = fround(1 / height * upperHeight * longWidth - upperWidth) > 0;
+  const above = y => trunc(y + 0.99999) - y;           // way to the next whole line
+
+  const startX = trunc(x0 * ONE), long = new Slope(fround(longWidth * fround(1 / height * ONE)));
+  const short = new Slope(upperHeight === 0 ? 0 : fround(upperWidth * fround(ONE / upperHeight)));
+  for (const edge of [long, short]) edge.value = trunc(edge.step * above(y0) + startX);
+  const fill = (from, to, left, right) => {
+    for (let y = from; y < to; y++, left.next(), right.next()) {
+      const start = left.value >>> 16, end = right.value >>> 16;
+      if (end > start) picture.fill(colour, y * WIDTH + start, y * WIDTH + end);
+    }
+  };
+  if (upperHeight !== 0) fill(trunc(y0), trunc(y1), middleIsLeft ? short : long, middleIsLeft ? long : short);
+  if (lowerHeight === 0) return;
+  const lower = new Slope(fround(fround(x2 - x1) * fround(ONE / lowerHeight)));
+  lower.value = trunc(lower.step * above(y1) + x1 * ONE);
+  fill(trunc(y1), trunc(y2), middleIsLeft ? lower : long, middleIsLeft ? long : lower);
+}
