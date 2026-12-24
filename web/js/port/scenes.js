@@ -4,6 +4,7 @@
 import {musicPosition, stepsBeforePicture, stepTime} from './timing.js';
 import {Tunnel} from './tunnel.js';
 import {Dots} from './dots.js';
+import {Descent} from './descent.js';
 import {Wireframe} from './wireframe.js';
 
 class Runner {
@@ -38,12 +39,30 @@ class DotsRunner extends Runner {
   }
 }
 
+// Scenes that draw over their previous picture: the frames in between are drawn too, without the parts that the next frame replaces.
+class OverdrawRunner extends Runner {
+  constructor(...args) { super(...args); this.drawn = -1; }        // number of the last frame drawn
+  frame(n, screen) {
+    if (n < this.drawn) { this.effect.reset(); this.steps = 0; this.drawn = -1; }
+    while (this.drawn < n) {
+      this.runTo(stepsBeforePicture(++this.drawn));
+      if (!this.effect.finished) this.effect.draw(this.drawn === n);
+    }
+    if (this.effect.finished) return false;
+    screen.set(this.effect.picture);
+    return true;
+  }
+}
+
 const NAME_FILES = ['vipa.pcx', 'rbecue.pcx', 'mads.pcx', 'thorsten.pcx', 'mystical.pcx'];
 
 // files: PCX pictures (given to create() already decoded); model: a file of 16-bit numbers (given as Int16Array)
 export const SCENES = {
   a: {name: 'wireframe', firstFrame: 0, files: [...NAME_FILES, 'design.pcx', 'adesign.pcx', 'flatcol.pcx'], model: 'model-a.bin',
     create: (files, song, {model}) => new DirectRunner(new Wireframe(files, model), song, 0)},
+  c: {name: 'descent', firstFrame: 1912,
+    files: ['pmap1.pcx', 'pmap2.pcx', 'pmap3.pcx', 'cloud1.pcx', 'cloud2.pcx', 'spysat6.pcx', 'fl01.pcx', 'fl02.pcx', 'fl03.pcx', 'aafont.pcx'],
+    create: (files, song) => new OverdrawRunner(new Descent(files), song, 1912)},
   d: {name: 'tunnel', firstFrame: 2629, files: ['text44.pcx'],
     create: (files, song) => new DirectRunner(new Tunnel(files['text44.pcx']), song, 2629)},
   h: {name: 'dots', firstFrame: 5006, files: ['purprast.pcx', 'sidstf.pcx'],

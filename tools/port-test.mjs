@@ -1,5 +1,5 @@
 // node tools/port-test.mjs SCENE [FROM TO]     readable port (web/js/port) against the bit-exact recompile, frame by frame
-// SCENE = a | d | h, frames FROM..TO inclusive (default: the whole scene; a later FROM runs only the logic of the frames before it in the port).
+// SCENE = a | c | d | h, frames FROM..TO inclusive (default: the whole scene; a later FROM runs only the logic of the frames before it in the port).
 // Compares the whole 640x400 RGB565 screen: the demo runs in high colour, so there is no separate palette, palettes are part of the pixels.
 // Also checks that both end at the same frame when TO is past the end.  Exit code 0 = every compared frame identical.  FROM shows the port's
 // seek: use it with split ranges.  STANDALONE=1: scene H gets no picture from scene G for its frame 0 (default: taken from the oracle).
@@ -34,7 +34,7 @@ for (let n = 0; n <= last; n++) {
   milliseconds += performance.now() - start;
   const reference = new Uint16Array(expected.buffer, expected.byteOffset, 640 * 400);
   let pixels = 0;
-  if (reference.some(v => v)) nonBlack++;
+  if (reference.some(v => v)) nonBlack++; else if (process.env.ALL) console.log(`frame ${n}: reference is black`);
   if (alive) { for (let i = 0; i < screen.length; i++) if (screen[i] !== reference[i]) pixels++; } else pixels = screen.length;
   compared++;
   if (pixels) { different++; if (different <= 10 || process.env.ALL) console.log(`frame ${n}: ${alive ? pixels + ' pixels differ' : 'the port has already ended'}`); }
