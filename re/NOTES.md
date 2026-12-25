@@ -161,3 +161,4 @@ Choice: D first (fewest functions, tables already understood), then H (one loop 
 ## Session 11 (2026-12-25): one picture per tick, nothing else
 - The user's decision: the player shows a picture for every tick; `?fps=` is no longer read. `timetable()`, `tools/lib.mjs` and `re/oracle/js/scene.mjs` have 1 tick as default; `PLASTIK_TICKS=3` runs the node tools at the rate of the first capture.
 - `chain-test.mjs` 15771 of 15771, `fftest.mjs` all passed locally (28 seeks, 0 pixels; `?fps=23` and `?fps=70` change nothing).
+- The original in Unicorn at one tick per picture (`RAW=DIR RAWSTEP=1000000 K=1 harness.py 16500 DIR 5000`, about 16 min beside other jobs), then `tools/emu-test.mjs DIR/crc.json`: 15770 of 15770 pictures equal to the recompile (the emulator made 15771 flips; the last picture has none).
