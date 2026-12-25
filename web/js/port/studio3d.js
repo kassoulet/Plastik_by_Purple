@@ -23,7 +23,7 @@ export function read3ds(bytes) {
       0x4000: (from, to) => {
         const name = text(from);
         walk(from + name.length + 1, to, {
-          0x4600: at => { lights.push({position: point(at), brightness: float(at + 18) * 255}); },      // white lights only
+          0x4600: at => { lights.push({position: point(at), brightness: float(at + 18)}); },      // white lights only
           0x4100: (first, last) => {
             const mesh = {name};
             walk(first, last, {
@@ -64,7 +64,8 @@ export function read3ds(bytes) {
   return {meshes, materials, lights, camera};
 }
 
-// Adds to each key the slopes with which the curve arrives and leaves: half the way between the neighbours, scaled for uneven times.
+// Adds to each key the slopes with which the curve arrives and leaves: half the way between the neighbours, scaled for uneven times (0x4230b).
+// The file has no tension, continuity or bias, which would come in here.
 export function addSlopes(keys) {
   const last = keys.length - 1, way = (a, b) => keys[b].value.map((value, i) => fround(value - keys[a].value[i]));
   for (let i = 1; i < last; i++) {
@@ -73,9 +74,13 @@ export function addSlopes(keys) {
     keys[i].arrive = slope(fround(before / middle));
     keys[i].leave = slope(fround(after / middle));
   }
-  // the two ends are rounded differently
-  keys[0].leave = way(0, 1).map((d, i) => fround((d - keys[1].arrive[i] * fround(1 / 3)) * 1.5));
-  keys[last].arrive = way(last - 1, last).map((d, i) => fround(d * 1.5 - keys[last - 1].leave[i] * 0.5));
+  // at the two ends, where a neighbour is missing, the original (0x42487, 0x425a6) works with the next key and the one after it
+  const end = (near, far, time, farTime) => near.map((d, i) => {
+    const half = fround(far[i] * 0.5);
+    return fround(far[i] * (0.25 - time / (farTime * 2)) + (d - half) * 3 * 0.5 + half);
+  });
+  keys[0].leave = end(way(0, 1), way(0, 2), keys[1].time - keys[0].time, keys[2].time - keys[0].time);
+  keys[last].arrive = end(way(last - 1, last), way(last - 2, last), keys[last].time - keys[last - 1].time, keys[last].time - keys[last - 2].time);
   return keys;
 }
 
@@ -92,27 +97,53 @@ export function valueAt(keys, time) {
   });
 }
 
-// Brightness (0..255) of the first corner of every triangle of a mesh.
+// Brightness (0..255) of the first corner of every triangle of a mesh, as the original's loader computes it (normals 0x3fdf0, light 0x408b8).
 export function cornerLight({points, faces, smoothing, origin}, lights) {
   const cross = faces.map(([a, b, c]) => {
     const [ex, ey, ez] = points[b].map((value, i) => value - points[a][i]), [fx, fy, fz] = points[c].map((value, i) => value - points[a][i]);
     return [ey * fz - ez * fy, ez * fx - ex * fz, ex * fy - ey * fx];
   });
-  return faces.map(([corner], number) => {
-    let [x, y, z] = cross[number], length;
-    if (smoothing) {
-      // smooth: the triangles around the corner in the same smoothing group, larger ones count more
-      [x, y, z] = [0, 0, 0];
-      faces.forEach((face, i) => {
-        if (face.includes(corner) && smoothing[i] & smoothing[number]) { x += cross[i][0]; y += cross[i][1]; z += cross[i][2]; }
+
+  // The loader gives the triangles around a point that share a smoothing group one common vertex, and every triangle writes its normals into
+  // its three vertices, so the last one counts.  Vertex number 0 also means "none yet".
+  const vertexOf = faces.map(() => [0, 0, 0]), normals = [];
+  let count = 0;
+  faces.forEach((face, number) => {
+    const own = vertexOf[number];
+    for (let k = 0; k < 3; k++) if (!own[k]) own[k] = count++;
+    if (!smoothing?.[number]) {
+      const [x, y, z] = cross[number], scale = 1 / Math.sqrt(x * x + y * y + z + z);   // the original's slip, z + z for z * z: NaN, and then black, for some triangles
+      for (const vertex of own) normals[vertex] = [x * scale, y * scale, z * scale].map(fround);
+      return;
+    }
+    const sums = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];                                    // larger triangles count more
+    faces.forEach((other, i) => {
+      if (!(smoothing[i] & smoothing[number])) return;
+      face.forEach((point, k) => {
+        if (!other.includes(point)) return;
+        cross[i].forEach((value, axis) => { sums[k][axis] += value; });
+        other.forEach((otherPoint, j) => { if (otherPoint === point) vertexOf[i][j] = own[k]; });
       });
-      length = Math.sqrt(x * x + y * y + z * z);
-    } else length = Math.sqrt(x * x + y * y + (z + z));  // the original's slip, z + z for z * z: NaN, and then black, for some triangles
+    });
+    sums.forEach(([x, y, z], k) => {
+      const scale = 1 / Math.sqrt(y * y + x * x + z * z);
+      normals[own[k]] = [x * scale, y * scale, z * scale].map(fround);
+    });
+  });
+
+  const pointOf = [];
+  faces.forEach((face, number) => face.forEach((point, k) => { pointOf[vertexOf[number][k]] ??= point; }));
+  const bright = pointOf.map((point, vertex) => {
+    const [nx, ny, nz] = normals[vertex];
     let sum = 0;
     for (const {position, brightness} of lights) {
-      const [dx, dy, dz] = points[corner].map((value, i) => origin[i] + value - position[i]);
-      sum += Math.max(0, brightness * (x * dx + y * dy + z * dz) / length / Math.sqrt(dx * dx + dy * dy + dz * dz));
+      const [dx, dy, dz] = points[point].map((value, i) => value + origin[i] - position[i]), [sx, sy, sz] = [dx, dy, dz].map(fround);
+      const near = 1 / fround(Math.sqrt(dy * sy + dx * sx + dz * sz));
+      const facing = fround(sy * near * ny + sx * near * nx + sz * near * nz);
+      if (!(facing <= 0)) sum = fround(facing * brightness * 255 + sum);
+      if (sum > 255) sum = 255;
     }
-    return Math.min(255, sum);
+    return sum;
   });
+  return vertexOf.map(([first]) => bright[first]);
 }
