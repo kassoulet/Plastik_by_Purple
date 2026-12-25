@@ -1,25 +1,32 @@
-// The whole demo: the eight scenes in a row, 5257 frames.  Frame k is the k-th picture the demo draws; it is on the screen from
-// (k + 1) * 3/70 s on, because the original shows a picture at the refresh after the one that finished it.
+// The whole demo: the eight scenes in a row, 5257 frames at 3 ticks per picture (the rate of the capture), 15771 at 1 tick.  Frame k is the k-th
+// picture the demo draws; it is on the screen from (k + 1) * ticks/70 s on, because the original shows a picture at the refresh after the one
+// that finished it.
 import {readPcx} from './pcx.js';
-import {SCENES} from './scenes.js';
+import {SCENES, rateOf} from './scenes.js';
 import {WIDTH, HEIGHT} from './screen.js';
-import {TICKS_PER_SECOND, TICKS_PER_FRAME} from './timing.js';
+import {TICKS_PER_SECOND, DEFAULT_TICKS_PER_FRAME} from './timing.js';
 
-export const FRAME_COUNT = 5257, SCREEN_HEIGHT = 400, BORDER = (SCREEN_HEIGHT - HEIGHT) / 2;
-export const DURATION = (FRAME_COUNT + 1) * TICKS_PER_FRAME / TICKS_PER_SECOND;
-
+export const SCREEN_HEIGHT = 400, BORDER = (SCREEN_HEIGHT - HEIGHT) / 2;
 const ORDER = Object.keys(SCENES);                     // a ... h
-const lengthOf = id => (SCENES[ORDER[ORDER.indexOf(id) + 1]]?.firstFrame ?? FRAME_COUNT) - SCENES[id].firstFrame;
+
+// Which picture is on the screen when, for 3 (the default) or 1 ticks per picture.
+export function timetable(ticksPerFrame = DEFAULT_TICKS_PER_FRAME) {
+  const first = id => rateOf(id, ticksPerFrame)[0], frameCount = ticksPerFrame === 1 ? 15771 : 5257, perSecond = TICKS_PER_SECOND / ticksPerFrame;
+  return {
+    ticksPerFrame, frameCount, first,
+    lengthOf: id => (id === ORDER.at(-1) ? frameCount : first(ORDER[ORDER.indexOf(id) + 1])) - first(id),
+    duration: (frameCount + 1) / perSecond,
+    // number of the frame on the screen at a time in seconds; -1 = nothing yet (black)
+    frameAt: seconds => Math.min(frameCount, Math.floor(seconds * perSecond + 1e-6)) - 1,
+    sceneAt: frame => ORDER.findLast(id => first(id) <= frame),
+  };
+}
 export const FILES = [...new Set(ORDER.flatMap(id => [...SCENES[id].files, ...(SCENES[id].model ? [SCENES[id].model] : [])]))];
 
-// Number of the frame on the screen at a time in seconds; -1 = nothing yet (black).
-export const frameAt = seconds => Math.min(FRAME_COUNT, Math.floor(seconds * TICKS_PER_SECOND / TICKS_PER_FRAME + 1e-6)) - 1;
-export const timeOf = frame => (frame + 1) * TICKS_PER_FRAME / TICKS_PER_SECOND;
-export const sceneAt = frame => ORDER.findLast(id => SCENES[id].firstFrame <= frame);
-
 export class Demo {
-  // files: the contents of FILES as Uint8Array, by name; song: assets/system-times.json
-  constructor(files, song) {
+  // files: the contents of FILES as Uint8Array, by name; song: assets/system-times.json; ticksPerFrame: 3 or 1
+  constructor(files, song, ticksPerFrame) {
+    this.times = timetable(ticksPerFrame);
     this.song = song;
     this.files = Object.fromEntries(Object.entries(files).map(([name, bytes]) => [name, name.endsWith('.pcx') ? readPcx(bytes) : bytes]));
     this.runners = {};
@@ -32,12 +39,12 @@ export class Demo {
   leftoverFor(id) {
     if (id === 'b' || id === 'e') {
       const before = id === 'b' ? 'a' : 'd', picture = new Uint16Array(WIDTH * HEIGHT);
-      this.runner(before).frame(lengthOf(before) - 1, picture);
+      this.runner(before).frame(this.times.lengthOf(before) - 1, picture);
       return picture;
     }
     if (id === 'h') {
       const swarm = this.runner('b');
-      swarm.frame(lengthOf('b'), this.picture);        // one past the last: B draws its last picture, then finds that it is over
+      swarm.frame(this.times.lengthOf('b'), this.picture);        // one past the last: B draws its last picture, then finds that it is over
       this.positions.b = Infinity;
       return swarm.effect.discs.slice();
     }
@@ -45,7 +52,7 @@ export class Demo {
 
   runner(id) {
     if (!this.runners[id]) {
-      const scene = SCENES[id], options = {leftover: this.leftoverFor(id)};
+      const scene = SCENES[id], options = {leftover: this.leftoverFor(id), rate: rateOf(id, this.times.ticksPerFrame)};
       if (scene.model) options.model = new Int16Array(this.files[scene.model].slice().buffer);
       this.runners[id] = scene.create(this.files, this.song, options);
     }
@@ -56,7 +63,7 @@ export class Demo {
   // many of them, so that the caller can stop it.
   * goTo(k) {
     if (k < 0) { this.screen.fill(0); return; }
-    const id = sceneAt(k), n = k - SCENES[id].firstFrame, runner = this.runner(id);
+    const id = this.times.sceneAt(k), n = k - this.times.first(id), runner = this.runner(id);
     let at = this.positions[id] ?? -1;
     if (at >= n) at = -1;                              // backwards: from the start of the scene
     this.positions[id] = -1;

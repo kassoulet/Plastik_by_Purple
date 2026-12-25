@@ -1,11 +1,12 @@
 // node tools/fftest.mjs [URL]     the player in headless Firefox over WebDriver BiDi.  Without URL it serves web/ on port 8342.
 // Checks: pages and links, no recompiled code in web/ (skipped with CUTOVER=0), no console errors, 16:10 picture, play (clock, music position,
 // dropped frames), pause, end of the demo, and seeks forward and back with the canvas compared with the frames of the port run here in node.
+// PLASTIK_TICKS=1 tests the player at ?fps=70 (a picture for every tick) instead of the plain address.
 // SHOT=file.png saves a picture of the page.  It starts its own Firefox with its own profile and stops only that one.  snap Firefox can only use a profile below ~/snap/firefox/common.
 import {spawn} from 'child_process'; import fs from 'fs'; import os from 'os'; import path from 'path'; import http from 'http';
-import {frameAt, FRAME_COUNT, DURATION} from '../web/js/port/demo.js';
 import {SCENES} from '../web/js/port/scenes.js';
-import {makeDemo} from './lib.mjs';
+import {makeDemo, TICKS, TIMES} from './lib.mjs';
+const {frameAt, frameCount: FRAME_COUNT, duration: DURATION} = TIMES, RATE = 70 / TICKS;
 const WEB = new URL('../web/', import.meta.url).pathname, BIDI_PORT = 9342, WEB_PORT = 8342, sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 let url = process.argv[2], server = null;
 if (!url) {
@@ -65,8 +66,13 @@ try {
     check(!old.length, `recompiled code in web/: ${old.join(' ') || 'none'}`);
   }
 
-  // player
-  await open(url);
+  // player: values of ?fps= that are not known give the default
+  if (TICKS === 3) for (const wrong of ['?fps=60', '?ticks=1']) {
+    await open(url + wrong); await until('window.pl&&window.pl.ready', 60); const got = await run('pl.frameAt(100)');
+    check(got === frameAt(100), `${wrong}: frame at 100 s = ${got}, as at the plain address`);
+  }
+  await open(TICKS === 1 ? url + '?fps=70' : url);
+  check(await run('pl.frameAt(100)') === frameAt(100), `picture rate ${RATE.toFixed(1)} per second`);
   const t0 = Date.now(); check(await until('window.pl&&window.pl.ready', 60), `player ready (${((Date.now() - t0) / 1000).toFixed(1)} s after the page load)`);
   const box = await run('(r=>[r.width,r.height])(document.getElementById("cv").getBoundingClientRect())');
   check(Math.abs(box[0] / box[1] - 1.6) < 0.01, `picture ${box.map(v => v.toFixed(1)).join(' x ')}, ratio ${(box[0] / box[1]).toFixed(3)} (16:10 wanted)`);
@@ -78,9 +84,11 @@ try {
     const from = await run('(pl.log.length=0,{...pl.stats,t:pl.cur()})'); await sleep(6000);
     const to = await run('({...pl.stats,t:pl.cur()})'), log = await run('pl.log.slice()');
     const due = new Set(log.map(l => frameAt(l[0]))).size, seen = new Set(log.map(l => l[1])).size, lag = Math.max(...log.map(l => frameAt(l[0]) - l[1])), drift = Math.max(...log.map(l => Math.abs(l[0] - l[2])));
+    // at 70 pictures a second a 60 Hz screen cannot show all: what counts then is one picture for every refresh that needs a new one
+    const refreshes = log.length / (log.at(-1)[3] - log[0][3]) * 1000, possible = TICKS === 1 ? Math.min(RATE, refreshes) : RATE;
     let gap = 0; for (let i = 1; i < log.length; i++) gap = Math.max(gap, log[i][3] - log[i - 1][3]);
-    const length = Math.round((to.t - from.t) * 70 / 3), missed = length - (to.computed - from.computed);
-    check(length > 100 && missed <= length * 0.05 && drift < 0.08, `play scene ${id} from ${seconds} s: ${(to.t - from.t).toFixed(1)} s, ${length} frames due, ${to.computed - from.computed} shown, `
+    const length = Math.round((to.t - from.t) * RATE), missed = Math.round((to.t - from.t) * possible) - (to.computed - from.computed);
+    check(length > 100 && missed <= length * 0.05 && drift < 0.08, `play scene ${id} from ${seconds} s: ${(to.t - from.t).toFixed(1)} s, ${length} frames due, ${to.computed - from.computed} shown = ${((to.computed - from.computed) / (to.t - from.t)).toFixed(1)} a second at ${refreshes.toFixed(1)} screen refreshes, `
       + `at most ${lag} behind, ${((to.milliseconds - from.milliseconds) / (to.computed - from.computed)).toFixed(1)} ms/frame in the worker, clock vs heard music at most ${(drift * 1000).toFixed(0)} ms (audio latency ${(log.at(-1)[4] * 1000).toFixed(0)} ms), longest gap between screen refreshes ${gap.toFixed(0)} ms (${due}/${seen} sampled)`);
   }
   await run('document.getElementById("pp").click()'); await sleep(500);
@@ -93,7 +101,7 @@ try {
   }
 
   // seeks while paused; canvas against the port in node
-  const demo = makeDemo(), at = Object.values(SCENES).flatMap(s => [(s.firstFrame + 0.5) * 3 / 70, (s.firstFrame + 1.5) * 3 / 70]);
+  const demo = makeDemo(), at = Object.keys(SCENES).flatMap(id => [(TIMES.first(id) + 0.5) / RATE, (TIMES.first(id) + 1.5) / RATE]);
   let slowest = 0;
   for (const seconds of [30, 200, 60, 100, 112, 90, 125, 150, 170, 5, 218, 224.9, ...at]) {
     const frame = frameAt(seconds), start = Date.now(); await run(`pl.seek(${seconds})`);
@@ -109,7 +117,7 @@ try {
   console.log(`     slowest seek ${slowest} ms (polled every 100 ms)`);
   await run('document.getElementById("pp").click()');
   await run('pl.seek(30)'); await sleep(2500); const after = await run('[pl.cur(),pl.shown,pl.playing]');
-  check(after[2] && after[0] > 31.5 && after[0] < 34 && frameAt(after[0]) - after[1] <= 3, `play again after a seek: time and frame ${after}`);
+  check(after[2] && after[0] > 31.5 && after[0] < 34 && frameAt(after[0]) - after[1] <= 9 / TICKS, `play again after a seek: time and frame ${after}`);
   await run(`pl.seek(${DURATION - 3})`); await sleep(6000); const end = await run('[pl.cur(),pl.shown,pl.playing]');
   check(!end[2] && end[1] === FRAME_COUNT - 1, `end: stopped, last frame shown (${end})`);
   await run('document.getElementById("pp").click()'); await sleep(2500); const again = await run('[pl.cur(),pl.shown,pl.playing]');

@@ -2,7 +2,8 @@
 // Time model = re/harness.py: each presented frame adds K ticks to [0xec0030]; 0x3d220 answers from the XM row table.
 // The memory and the R.S hooks are module singletons: only one Scene is live at a time (frame() re-activates by restoring a checkpoint).
 import * as R from './x86rt.mjs';
-export const K=3, HZ=70, PG=4096, CK=50;
+// K = ticks per frame (env PLASTIK_TICKS, default 3 = the capture).  Another rate keeps no checkpoints: they are only used by frame().
+export const K=+(globalThis.process?.env.PLASTIK_TICKS||3), HZ=70, PG=4096, CK=K===3?50:1e9;
 export class Stop{}
 export class Scene{
   // o = {gen:{entry,resume,pc0,setRegs,getRegs}, xm, f0, load(m8)->void, esp, bufPtr(): address of the 640x300 RGB565 picture at present time, lim: scan limit for checkpoints, setup()}

@@ -53,6 +53,7 @@ export class Greetings {
     this.time = FIRST_TIME;
     this.steps = 0;
     this.scroll = 0;
+    this.openVisible();
     this.finished = false;
     this.picture.fill(0);
   }
@@ -61,8 +62,14 @@ export class Greetings {
   step(position) {
     if (this.time > SCROLL_START) this.scroll++;
     this.time = fround(this.time + TIME_STEP);
-    if (++this.steps >= LAST_STEP || position >= 0x2a00) this.finished = true;
+    this.steps++;
+    this.openVisible();
+    if (this.steps >= LAST_STEP || position >= 0x2a00) this.finished = true;
   }
+
+  // Goes to the visibility list of the current step.  Only a step does this: a second picture without a step in between (it happens once, at the
+  // start of the scene at 1 tick per picture) reads on after the list of the first, as in the original.
+  openVisible() { this.visibleBit = this.visibleStart[this.steps + 2] * 8; }
 
   // Shows the picture drawn before and adds the greetings.
   show(screen) {
@@ -89,10 +96,9 @@ export class Greetings {
     const order = triangles.map((_, i) => i);
     if (order.length) sortByDepth(depths, order, 0, order.length - 1);                                  // far to near
 
-    let bit = this.visibleStart[this.steps + 2] * 8;
     const drawIfVisible = (triangle, a, b, c) => {
-      const visible = this.visible[bit >> 3] >> (bit & 7) & 1;
-      bit++;
+      const visible = this.visible[this.visibleBit >> 3] >> (this.visibleBit & 7) & 1;
+      this.visibleBit++;
       if (visible) this.drawTriangle(triangle, a, b, c);
     };
     for (const number of order) {

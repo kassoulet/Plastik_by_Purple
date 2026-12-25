@@ -1,5 +1,6 @@
-// Clock of the demo: logic runs at 70 steps per second, a picture is shown every TICKS_PER_FRAME steps (the rate of the reference capture).
-export const TICKS_PER_SECOND = 70, TICKS_PER_FRAME = 3;
+// Clock of the demo: logic runs at 70 steps (ticks) per second, a picture is shown every few ticks: 3 is the rate of the reference capture,
+// 1 is a picture for every refresh of the original's 70 Hz screen.
+export const TICKS_PER_SECOND = 70, DEFAULT_TICKS_PER_FRAME = 3;
 
 // Music position (order << 8 | row) at a time in seconds.  song = assets/system-times.json: rows = [order, row, start time, ...].
 export function musicPosition(song, seconds) {
@@ -14,7 +15,7 @@ export function musicPosition(song, seconds) {
 
 // Logic steps done before picture n of a scene is drawn.  The tick counter starts at 0 and the scene loops keep one tick back, so the
 // first picture is drawn before any step and the second one after only two.
-export const stepsBeforePicture = n => n === 0 ? 0 : n * TICKS_PER_FRAME - 1;
+export const stepsBeforePicture = (n, ticksPerFrame) => n === 0 ? 0 : n * ticksPerFrame - 1;
 
 // Time of logic step k (0, 1, ...) of a scene whose first picture is number firstFrame of the demo.
-export const stepTime = (firstFrame, k) => (firstFrame * TICKS_PER_FRAME + 1 + k) / TICKS_PER_SECOND;
+export const stepTime = (firstFrame, k, ticksPerFrame) => (firstFrame * ticksPerFrame + 1 + k) / TICKS_PER_SECOND;

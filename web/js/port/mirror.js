@@ -10,7 +10,9 @@ import {rgb565, Title} from './title.js';
 
 const {fround, trunc} = Math;
 const SCALE_X = 320, SCALE_Y = 149;                    // perspective; the original computes 149.99.. for y and cuts it
-const FIRST_COLOUR = 63454;                            // left over from an earlier scene
+// Left over from scene B, by ticks per picture: its number of logic steps (both scenes count in the same variable) and the colour of the last
+// triangle it drew before its swarm was gone.
+const LEFT_BY_SWARM = {3: {steps: 2870, colour: 63454}, 1: {steps: 2872, colour: 63454}};
 const TITLE_X = 470;
 const at = (position, start) => position === start || position === start + 1;
 const toInt32 = value => Math.abs(value) < 2147483648 ? trunc(value) : -2147483648;   // like the x87 store
@@ -36,7 +38,8 @@ export class Mirror {
   // files: frakt.pcx (background), refmap.pcx (what the mirror shows), bp.pcx (title) and ba.pcx (its transparency), as returned by readPcx;
   // model: Uint16Array: vertex count, face count, x y z per vertex, three vertex numbers per face.
   // previous: the picture the scene before (D) left on the screen: it is what the very first frame shows.
-  constructor(files, model, previous = null) {
+  constructor(files, model, previous, ticksPerFrame) {
+    this.leftBySwarm = LEFT_BY_SWARM[ticksPerFrame];
     const [vertexCount, faceCount] = model, points = Int16Array.from(model.subarray(2, 2 + vertexCount * 3));
     this.points = points;
     this.faces = Uint16Array.from(model.subarray(2 + vertexCount * 3, 2 + (vertexCount + faceCount) * 3));
@@ -61,7 +64,7 @@ export class Mirror {
     this.position = 0x1c00;
     this.angleX = this.angleY = this.angleZ = 0;
     this.distance = 1300;
-    this.twistTime = 2870;                             // left over from the start of the demo
+    this.twistTime = this.leftBySwarm.steps;
     this.edgeLight = 0;
     this.started = false;
     this.finished = false;
@@ -115,7 +118,7 @@ export class Mirror {
 
   drawTriangle(a, b, c) {
     // The drawing mode is set by the logic, so the first picture still has the one of an earlier scene: the object is a flat silhouette.
-    if (!this.started) { drawFlatTriangle(this.picture, FIRST_COLOUR, a, b, c); return; }
+    if (!this.started) { drawFlatTriangle(this.picture, this.leftBySwarm.colour, a, b, c); return; }
     drawTexturedTriangle(this.picture, this.reflection, a, b, c);
     if (!this.edges) return;
     const line = (p, q) => drawLine565(this.picture, this.edgeLight, p.screenX, p.screenY, q.screenX, q.screenY);

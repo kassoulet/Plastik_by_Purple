@@ -48,7 +48,8 @@ function nest(outer, inner) {
     for (let x = 0; x < VIEW_WIDTH; x++) outer[(y + 100) * MAP_WIDTH + x + 160] = weighted[16 << 8 | inner[y * 2 * MAP_WIDTH + x * 2]];
 }
 
-// At full width the zoom reads one line below the map.  In the original's memory an 8-byte block header and the next picture follow.
+// At full width the zoom reads one line below the map.  In the original's memory an 8-byte block header (0x3e809: the size of the
+// block, 256000 + 8, with the lowest bit set for "in use") and the next picture follow.
 const BLOCK_HEADER = [0, 0, 0, 0, 0x09, 0xe8, 0x03, 0x00];
 function withNextInMemory(map, next) {
   const out = new Uint8Array(MAP_SIZE + 8 + MAP_WIDTH);

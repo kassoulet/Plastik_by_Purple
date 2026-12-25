@@ -24,7 +24,9 @@ class Random {
   constructor(seed) { this.state = seed; }
   next() { this.state = Math.imul(this.state, 0x41c64e6d) + 0x3039 | 0; return this.state >>> 16 & 0x7fff; }
 }
-const FIRST_SEED = 0x33451770;                         // state of the generator when the scene starts
+// State of the generator when the scene starts.  Scene C starts it with srand(time(NULL)) and nothing uses it until here, so it is the time of
+// day at which C began: in the reference run 4 April 1997, 15:00:00 UTC (the emulator's clock).  Every showing of the original had its own.
+const FIRST_SEED = Date.UTC(1997, 3, 4, 15) / 1000;
 
 // colours[light << 8 | c]: picture colour c (RGB565) under light 0..255, from the plain colour to white
 function litColours(palette) {

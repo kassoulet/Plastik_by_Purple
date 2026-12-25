@@ -54,4 +54,4 @@ A scene from 3D Studio, read from `lugter2.3ds`: ten objects, two lights and a c
 A flat grid of 96x80 points turns and moves towards the camera and away. Each point looks up the brightness of the logo at the place where it lands on the screen and becomes a disc of that size. The logo itself never moves; only the grid that samples it does. At the end the palette fades to black.
 
 ## What the port leaves out
-The frames-per-second display of the debug key, and the noise that scene G writes just above the visible picture. How exact the port is, and what was fitted, is in the [README](README.md).
+The frames-per-second display of the debug key, and the noise that scene G writes just above the visible picture. How exact the port is, and which values were not derived, is in the [README](README.md).

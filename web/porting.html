@@ -24,8 +24,8 @@
 <table><tr><th>what</th><th>state</th></tr>
 <tr><td>5257 frames, one run</td><td>0 differing pixels against the reference</td></tr>
 <tr><td>the reference</td><td>agrees with the emulator on the frames compared; for scene D only seven frames were compared directly, and the last frame of the demo has no emulator frame</td></tr>
-<tr><td>frame rate</td><td>one picture every 3/70 s, as in the capture. The original drew as many as the computer allowed; the movement does not depend on it, but the random lights of the box scene and, slightly, the sizes of the closing dots do</td></tr>
-<tr><td>greetings scene</td><td>the lighting of the objects and the rounding of the camera path were fitted to values found in memory, not read from the loader's code; the pictures then agree</td></tr>
+<tr><td>frame rate</td><td>one picture every 3/70 s, as in the capture. The original drew as many as the computer allowed; the speed of the movement does not depend on it, but the random lights of the box scene and, slightly, the sizes of the closing dots do. <a href="index.html?fps=70">?fps=70</a> draws a picture for every tick of the original's 70 Hz clock (all 15771 pictures compared with the recompiled original, none differ); pictures that come too late for the screen are skipped</td></tr>
+<tr><td>greetings scene</td><td>the lighting of the objects and the camera path follow the code of the original's 3D Studio loader; the values are equal to those in its memory</td></tr>
 <tr><td>constants</td><td>a few start values left over from earlier parts of the program are stored as numbers</td></tr>
 <tr><td>music</td><td>libopenmpt instead of the original MIDAS mixer. The timing of the rows agrees within a millisecond; the sound was not compared</td></tr>
 <tr><td>shape</td><td>shown with square pixels (16:10): only then are the discs and the sphere round</td></tr></table>

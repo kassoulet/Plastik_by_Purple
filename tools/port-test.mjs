@@ -6,7 +6,8 @@
 // tools/chain-test.mjs checks the scenes in a row, with those pictures passed on by the port itself.
 import fs from 'fs';
 import {readPcx} from '../web/js/port/pcx.js';
-import {SCENES} from '../web/js/port/scenes.js';
+import {SCENES, rateOf} from '../web/js/port/scenes.js';
+import {TICKS} from './lib.mjs';
 import {makeOracle, runtime} from './oracle.mjs';
 const [id, from = '0', to = '99999'] = process.argv.slice(2), scene = SCENES[id], first = +from, last = +to;
 if (!scene || !(first <= last)) { console.error('usage: node tools/port-test.mjs ' + Object.keys(SCENES).join('|') + ' [FROM TO]'); process.exit(2); }
@@ -19,7 +20,7 @@ const files = Object.fromEntries(scene.files.map(name => {
   const bytes = new Uint8Array(fs.readFileSync(new URL('assets/port/' + name, web)));
   return [name, name.endsWith('.pcx') ? readPcx(bytes) : bytes];
 }));
-const options = {};
+const options = {rate: rateOf(id, TICKS)};
 if (scene.model) options.model = new Int16Array(new Uint8Array(fs.readFileSync(new URL('assets/port/' + scene.model, web))).buffer);
 const leftovers = {b: [0xebea78, 2], e: [0xebea78, 2], h: [0xebea3c, 1]};   // pointer to the picture buffer, bytes per pixel
 if (leftovers[id] && !process.env.STANDALONE) {
