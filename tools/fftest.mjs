@@ -20,7 +20,7 @@ if (!url) {
 }
 const profile = path.join(os.homedir(), 'snap/firefox/common/plastikx-test');
 fs.rmSync(profile, {recursive: true, force: true}); fs.mkdirSync(profile, {recursive: true});
-fs.writeFileSync(path.join(profile, 'user.js'), ['media.autoplay.default", 0', 'media.autoplay.blocking_policy", 0', 'browser.shell.checkDefaultBrowser", false', 'browser.cache.disk.enable", false']
+fs.writeFileSync(path.join(profile, 'user.js'), ['media.autoplay.default", 0', 'media.volume_scale", "0.0"', 'media.autoplay.blocking_policy", 0', 'browser.shell.checkDefaultBrowser", false', 'browser.cache.disk.enable", false']
   .map(line => `user_pref("${line});\n`).join(''));
 const firefox = spawn('firefox', ['--headless', '--no-remote', '--profile', profile, `--remote-debugging-port=${BIDI_PORT}`, '--width=1200', '--height=1000'], {stdio: 'ignore', detached: true});
 let fails = 0; const check = (ok, message) => { console.log((ok ? 'ok   ' : 'FAIL ') + message); if (!ok) fails++; };
