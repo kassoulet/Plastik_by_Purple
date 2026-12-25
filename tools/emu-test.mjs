@@ -1,5 +1,5 @@
 // node tools/emu-test.mjs CRC.JSON     the recompile against a run of the original in the emulator, picture by picture (CRC32 of 640x400 RGB565).
-// CRC.JSON is written by re/harness.py (see the README): K=3 for the normal rate, K=1 together with PLASTIK_TICKS=1 here.
+// CRC.JSON is written by re/harness.py (see the README): K=1, or K=3 together with PLASTIK_TICKS=3 here.
 // The emulator's flip k + 1 shows picture k.  Exit code 0 = every picture that the emulator showed is identical.
 import fs from 'fs';
 import {crc32} from 'zlib';

@@ -1,6 +1,6 @@
-// Clock of the demo: logic runs at 70 steps (ticks) per second, a picture is shown every few ticks: 3 is the rate of the reference capture,
-// 1 is a picture for every refresh of the original's 70 Hz screen.
-export const TICKS_PER_SECOND = 70, DEFAULT_TICKS_PER_FRAME = 3;
+// Clock of the demo: logic runs at 70 steps (ticks) per second, the player shows a picture for every one of them.
+// The node tools can also run the port at 3 ticks per picture, the rate of the first reference capture.
+export const TICKS_PER_SECOND = 70, DEFAULT_TICKS_PER_FRAME = 1;
 
 // Music position (order << 8 | row) at a time in seconds.  song = assets/system-times.json: rows = [order, row, start time, ...].
 export function musicPosition(song, seconds) {

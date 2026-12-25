@@ -1,4 +1,4 @@
-// The whole demo: the eight scenes in a row, 5257 frames at 3 ticks per picture (the rate of the capture), 15771 at 1 tick.  Frame k is the k-th
+// The whole demo: the eight scenes in a row, 15771 frames, one per tick (5257 at 3 ticks per picture, the rate of the first capture, for the node tools).  Frame k is the k-th
 // picture the demo draws; it is on the screen from (k + 1) * ticks/70 s on, because the original shows a picture at the refresh after the one
 // that finished it.
 import {readPcx} from './pcx.js';
@@ -9,7 +9,7 @@ import {TICKS_PER_SECOND, DEFAULT_TICKS_PER_FRAME} from './timing.js';
 export const SCREEN_HEIGHT = 400, BORDER = (SCREEN_HEIGHT - HEIGHT) / 2;
 const ORDER = Object.keys(SCENES);                     // a ... h
 
-// Which picture is on the screen when, for 3 (the default) or 1 ticks per picture.
+// Which picture is on the screen when, for 1 (the player) or 3 ticks per picture.
 export function timetable(ticksPerFrame = DEFAULT_TICKS_PER_FRAME) {
   const first = id => rateOf(id, ticksPerFrame)[0], frameCount = ticksPerFrame === 1 ? 15771 : 5257, perSecond = TICKS_PER_SECOND / ticksPerFrame;
   return {
@@ -24,7 +24,7 @@ export function timetable(ticksPerFrame = DEFAULT_TICKS_PER_FRAME) {
 export const FILES = [...new Set(ORDER.flatMap(id => [...SCENES[id].files, ...(SCENES[id].model ? [SCENES[id].model] : [])]))];
 
 export class Demo {
-  // files: the contents of FILES as Uint8Array, by name; song: assets/system-times.json; ticksPerFrame: 3 or 1
+  // files: the contents of FILES as Uint8Array, by name; song: assets/system-times.json; ticksPerFrame: 1 (if left out) or 3
   constructor(files, song, ticksPerFrame) {
     this.times = timetable(ticksPerFrame);
     this.song = song;

@@ -1,4 +1,4 @@
-// node tools/chain-test.mjs [SCENES]     (PLASTIK_TICKS=1: a picture for every tick)     the port played in one run from frame 0, against the bit-exact recompile, frame by frame
+// node tools/chain-test.mjs [SCENES]     (PLASTIK_TICKS=3: a picture every 3 ticks)     the port played in one run from frame 0, against the bit-exact recompile, frame by frame
 // SCENES (default abcdefgh): scenes to compare; the port always runs from frame 0 to the last of them.  Nothing in the port comes from the
 // recompile, not even the pictures left behind by earlier scenes.  The recompile hands over what its own scenes left (compared with the snapshots,
 // which come from the run at 3 ticks per picture).  Prints one line per scene; exit code 0 = every compared frame identical.

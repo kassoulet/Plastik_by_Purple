@@ -1,4 +1,4 @@
-// node tools/seek-test.mjs     (PLASTIK_TICKS=1: a picture for every tick)     jumps in the port against its own chained run: both sides of every scene start, the ends, and other frames,
+// node tools/seek-test.mjs     (PLASTIK_TICKS=3: a picture every 3 ticks)     jumps in the port against its own chained run: both sides of every scene start, the ends, and other frames,
 // each reached (1) by a fresh demo that starts there and (2) by one demo that jumps through all of them in a mixed order.
 // Compares hashes of the whole screen.  Exit code 0 = all equal.  Prints the slowest jumps.
 import {createHash} from 'crypto';

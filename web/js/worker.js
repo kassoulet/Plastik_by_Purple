@@ -2,15 +2,13 @@
 // Nothing is computed ahead or kept.  A jump may take a moment (see Demo.goTo); a newer request replaces it.
 import {Demo, FILES} from './port/demo.js';
 
-const ticksPerFrame = new URLSearchParams(location.search).get('ticks') === '1' ? 1 : 3;
-
 const load = name => fetch(new URL('../assets/' + name, import.meta.url)).then(answer => {
   if (!answer.ok) throw new Error(`${name}: ${answer.status}`);
   return answer.arrayBuffer();
 });
 const [song, ...contents] = await Promise.all([load('system-times.json').then(bytes => JSON.parse(new TextDecoder().decode(bytes))),
   ...FILES.map(name => load('port/' + name))]);
-const demo = new Demo(Object.fromEntries(FILES.map((name, i) => [name, new Uint8Array(contents[i])])), song, ticksPerFrame);
+const demo = new Demo(Object.fromEntries(FILES.map((name, i) => [name, new Uint8Array(contents[i])])), song);
 
 // RGB565 to the canvas format, once per colour
 const COLOURS = Uint32Array.from({length: 65536}, (_, colour) => {
@@ -31,7 +29,7 @@ async function run() {
       await pause();
       since = performance.now();
       // while playing the request moves on by itself: finish the jump then, give it up only for another place
-      if (wanted < frame || wanted > frame + 300 / ticksPerFrame) { replaced = true; break; }
+      if (wanted < frame || wanted > frame + 300) { replaced = true; break; }
     }
     if (replaced) continue;
     const pixels = new Uint32Array(demo.screen.length);

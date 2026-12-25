@@ -1,7 +1,6 @@
 // node tools/fftest.mjs [URL]     the player in headless Firefox over WebDriver BiDi.  Without URL it serves web/ on port 8342.
 // Checks: pages and links, no recompiled code in web/ (skipped with CUTOVER=0), no console errors, 16:10 picture, play (clock, music position,
 // dropped frames), pause, end of the demo, and seeks forward and back with the canvas compared with the frames of the port run here in node.
-// PLASTIK_TICKS=1 tests the player at ?fps=70 (a picture for every tick) instead of the plain address.
 // SHOT=file.png saves a picture of the page.  It starts its own Firefox with its own profile and stops only that one.  snap Firefox can only use a profile below ~/snap/firefox/common.
 import {spawn} from 'child_process'; import fs from 'fs'; import os from 'os'; import path from 'path'; import http from 'http';
 import {SCENES} from '../web/js/port/scenes.js';
@@ -66,12 +65,12 @@ try {
     check(!old.length, `recompiled code in web/: ${old.join(' ') || 'none'}`);
   }
 
-  // player: values of ?fps= that are not known give the default
-  if (TICKS === 3) for (const wrong of ['?fps=60', '?ticks=1']) {
+  // player: there is one picture rate, whatever the address says
+  for (const wrong of ['?fps=23', '?fps=70']) {
     await open(url + wrong); await until('window.pl&&window.pl.ready', 60); const got = await run('pl.frameAt(100)');
     check(got === frameAt(100), `${wrong}: frame at 100 s = ${got}, as at the plain address`);
   }
-  await open(TICKS === 1 ? url + '?fps=70' : url);
+  await open(url);
   check(await run('pl.frameAt(100)') === frameAt(100), `picture rate ${RATE.toFixed(1)} per second`);
   const t0 = Date.now(); check(await until('window.pl&&window.pl.ready', 60), `player ready (${((Date.now() - t0) / 1000).toFixed(1)} s after the page load)`);
   const box = await run('(r=>[r.width,r.height])(document.getElementById("cv").getBoundingClientRect())');

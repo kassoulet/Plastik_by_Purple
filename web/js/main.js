@@ -1,8 +1,7 @@
 // Player: libopenmpt (chiptune3) plays SYSTEM.XM and is the clock; the worker computes the picture for the time the clock shows.
 import {timetable} from './port/demo.js';
 
-// ?fps=70 shows a picture for every tick of the original's 70 Hz clock; anything else is the default, a picture every 3 ticks (23.3 per second).
-const smooth = new URLSearchParams(location.search).get('fps') === '70', {frameAt, duration: DURATION} = timetable(smooth ? 1 : 3);
+const {frameAt, duration: DURATION} = timetable();
 
 const $ = id => document.getElementById(id), slider = $('seek');
 let player = null, audio = null, music = null, started = false, playing = false, dragging = false;
@@ -17,7 +16,7 @@ const text = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(secon
 
 // picture
 const context = $('cv').getContext('2d'), image = context.createImageData(640, 400), pixels = new Uint32Array(image.data.buffer);
-const worker = new Worker(new URL('./worker.js' + (smooth ? '?ticks=1' : ''), import.meta.url), {type: 'module'});
+const worker = new Worker(new URL('./worker.js', import.meta.url), {type: 'module'});
 let asked = null, shown = null, computed = 0, milliseconds = 0;
 const workerReady = new Promise((resolve, reject) => {
   worker.onerror = error => { reject(error); console.error('demo worker', error.message); };

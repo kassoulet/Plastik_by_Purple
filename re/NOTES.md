@@ -157,3 +157,7 @@ Choice: D first (fewest functions, tables already understood), then H (one loop 
 - C: the 8 bytes after the map are 00000000 0003e809: block size 256000 + 8, bit 0 = in use. Which picture follows is still an observation. F's two memory words: not derived.
 - Recompile against fresh emulator runs (`~/venv/bin/python3`, `RAW=DIR RAWSTEP=1000000 K=3 harness.py 5500 DIR 500`, 5.5 min, `tools/emu-test.mjs DIR/crc.json`): 5256 of 5256 pictures equal (A 955, B 957, C 717, D 717, E 478, F 478, G 704, H 250 of 251). A run at K=12 (100 s) against the recompile at 12 ticks (scratch script, same hand-over): 1314 of 1314.
 - Not done: an emulator run at K=1 (estimated from the K=3 run: about 17 min).
+
+## Session 11 (2026-12-25): one picture per tick, nothing else
+- The user's decision: the player shows a picture for every tick; `?fps=` is no longer read. `timetable()`, `tools/lib.mjs` and `re/oracle/js/scene.mjs` have 1 tick as default; `PLASTIK_TICKS=3` runs the node tools at the rate of the first capture.
+- `chain-test.mjs` 15771 of 15771, `fftest.mjs` all passed locally (28 seeks, 0 pixels; `?fps=23` and `?fps=70` change nothing).
