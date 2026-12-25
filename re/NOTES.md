@@ -155,4 +155,5 @@ Choice: D first (fewest functions, tables already understood), then H (one loop 
   - Slopes: inner keys as fitted (tension, continuity, bias are 0 in the file). First and last key: d2 * (0.25 - t1 / (2 * t2)) + (d1 - d2/2) * 3 * 0.5 + d2/2, with d1, t1 = the way and time to the next key and d2, t2 = to the one after it. The fitted rounding gave the same 6 numbers in another way. 96 of 96 slopes equal.
   - The light's range (outer, inner, 1 / difference at +0x84, +0x80, +0x94 of the light) is in the code and not ported; without it all values agree.
 - C: the 8 bytes after the map are 00000000 0003e809: block size 256000 + 8, bit 0 = in use. Which picture follows is still an observation. F's two memory words: not derived.
-- Not done: fresh emulator captures.
+- Recompile against fresh emulator runs (`~/venv/bin/python3`, `RAW=DIR RAWSTEP=1000000 K=3 harness.py 5500 DIR 500`, 5.5 min, `tools/emu-test.mjs DIR/crc.json`): 5256 of 5256 pictures equal (A 955, B 957, C 717, D 717, E 478, F 478, G 704, H 250 of 251). A run at K=12 (100 s) against the recompile at 12 ticks (scratch script, same hand-over): 1314 of 1314.
+- Not done: an emulator run at K=1 (estimated from the K=3 run: about 17 min).
